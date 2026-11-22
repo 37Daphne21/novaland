@@ -19,22 +19,23 @@
   <main class="wonder-game__board">
     <section class="wonder-stage" data-wonder-stage aria-labelledby="wonder-stage-title">
       <ol class="wonder-stage__lineup" data-wonder-lineup></ol>
-      <p class="wonder-stage__reveal-toast" data-wonder-reveal-toast data-i18n="wonder.game.revealToast" aria-hidden="true" hidden>노바의 위치를 기억하세요</p>
+      <p class="wonder-stage__reveal-toast" data-wonder-reveal-toast aria-hidden="true" hidden><span data-wonder-reveal-message data-i18n="wonder.game.revealToast">노바의 위치를 기억하세요</span><b data-wonder-reveal-countdown></b></p>
+      <section class="ui-panel wonder-rhythm wonder-rhythm--stage" data-wonder-rhythm hidden aria-labelledby="wonder-stage-title">
+        <p class="ui-panel__eyebrow" data-i18n="wonder.game.rhythmSignal">행진 신호</p>
+        <p data-wonder-round></p>
+        <div class="wonder-rhythm__beats" data-wonder-pattern aria-hidden="true"></div>
+        <b class="wonder-rhythm__countdown" data-wonder-rhythm-countdown aria-hidden="true" hidden></b>
+        <button class="ui-button ui-button--primary" type="button" data-wonder-rhythm-start data-i18n="wonder.game.hint">힌트 보기</button>
+        <div class="wonder-game__actions" data-wonder-rhythm-input hidden>
+          <button class="ui-button ui-button--secondary" type="button" data-beat="ArrowLeft" data-i18n-aria-label="wonder.game.left">←</button>
+          <button class="ui-button ui-button--secondary" type="button" data-beat="ArrowUp" data-i18n-aria-label="wonder.game.up">↑</button>
+          <button class="ui-button ui-button--secondary" type="button" data-beat="ArrowDown" data-i18n-aria-label="wonder.game.down">↓</button>
+          <button class="ui-button ui-button--secondary" type="button" data-beat="ArrowRight" data-i18n-aria-label="wonder.game.right">→</button>
+        </div>
+      </section>
     </section>
     <section class="wonder-cast" data-wonder-controls aria-label="Controls">
       <div class="wonder-game__actions"><button class="ui-button ui-button--secondary" type="button" data-wonder-reference hidden>원래 위치 다시 보기</button></div>
-    </section>
-    <section class="ui-panel wonder-cast wonder-rhythm" data-wonder-rhythm hidden aria-labelledby="wonder-rhythm-title">
-      <h2 id="wonder-rhythm-title" tabindex="-1" data-i18n="wonder.game.rhythmTitle">퍼레이드 리듬 맞추기</h2>
-      <p class="ui-panel__eyebrow" data-wonder-round></p>
-      <div class="wonder-rhythm__beats" data-wonder-pattern aria-hidden="true"></div>
-      <button class="ui-button ui-button--primary" type="button" data-wonder-rhythm-start data-i18n="wonder.game.hint">힌트 보기</button>
-      <div class="wonder-game__actions" data-wonder-rhythm-input hidden>
-        <button class="ui-button ui-button--secondary" type="button" data-beat="ArrowLeft" data-i18n-aria-label="wonder.game.left">←</button>
-        <button class="ui-button ui-button--secondary" type="button" data-beat="ArrowUp" data-i18n-aria-label="wonder.game.up">↑</button>
-        <button class="ui-button ui-button--secondary" type="button" data-beat="ArrowDown" data-i18n-aria-label="wonder.game.down">↓</button>
-        <button class="ui-button ui-button--secondary" type="button" data-beat="ArrowRight" data-i18n-aria-label="wonder.game.right">→</button>
-      </div>
     </section>
     <section class="ui-panel wonder-cast wonder-finale" data-wonder-finale hidden aria-labelledby="wonder-finale-title">
       <img class="wonder-finale__stamp" src="./assets/images/common/stamp-wonder-restored.svg" width="96" height="96" alt="">
@@ -55,7 +56,10 @@
             <button class="ui-button ui-button--secondary" type="button" data-practice-mode="rhythm" aria-pressed="false" data-i18n="wonder.game.rhythmTitle"></button>
           </div>
           <div data-practice-panel="position">
-          <ol class="wonder-stage__lineup wonder-guide__lineup" data-wonder-practice></ol>
+          <div class="wonder-guide__practice-board">
+            <ol class="wonder-stage__lineup wonder-guide__lineup" data-wonder-practice></ol>
+            <p class="wonder-guide__countdown" data-wonder-practice-countdown role="status" aria-live="polite" hidden></p>
+          </div>
           <p data-wonder-practice-status role="status"></p>
           <button class="ui-button ui-button--secondary" type="button" data-wonder-practice-reset>다시 연습</button>
           </div>

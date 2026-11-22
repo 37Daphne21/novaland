@@ -7,6 +7,9 @@ const rhythm = document.querySelector('[data-wonder-rhythm]');
 const stageTitle = document.querySelector('#wonder-stage-title');
 const stageProgress = document.querySelector('[data-wonder-progress]');
 const revealToast = document.querySelector('[data-wonder-reveal-toast]');
+const revealMessage = document.querySelector('[data-wonder-reveal-message]');
+const revealCountdown = document.querySelector('[data-wonder-reveal-countdown]');
+const rhythmCountdown = document.querySelector('[data-wonder-rhythm-countdown]');
 const pause = document.querySelector('[data-wonder-pause-dialog]');
 const pauseButton = document.querySelector('[data-wonder-pause]');
 const resumeButton = document.querySelector('[data-wonder-resume]');
@@ -54,6 +57,11 @@ let rhythmTimer;
 let demoTimer;
 let positionTimer;
 let practiceTimer;
+let practiceCountdownTimer;
+let revealCountdownTimer;
+let revealCountdownValue = Math.ceil(patternDuration / 1000);
+let rhythmCountdownTimer;
+let rhythmCountdownValue = Math.ceil(patternDuration / 1000);
 let rhythmRetry = false;
 let restored = !embedded;
 let started = previewPhase === 'play';
@@ -67,6 +75,7 @@ function createCard(list) {
   button.className = 'ui-button ui-button--secondary';
   button.type = 'button';
   symbol.className = 'wonder-game__symbol';
+  label.className = 'wonder-stage__position-status';
   symbol.setAttribute('aria-hidden', 'true');
   button.append(symbol, label);
   item.append(button);
@@ -100,7 +109,7 @@ function renderPosition({ button, label }, index, character, selectedIndex, poin
   button.classList.toggle('is-correct', correct);
   button.setAttribute('aria-pressed', String(selected));
   const state = target ? t('wonder.game.dropSwap') : selected ? t('wonder.game.selection') : '';
-  label.textContent = [correct ? '✓' : '', state].filter(Boolean).join(' ');
+  label.textContent = correct ? `✓ ${t('wonder.game.correctPosition')}` : state;
   const name = t('wonder.game.position', { number: index + 1, name: t('wonder.game.' + character) });
   button.setAttribute('aria-label', correct ? name + ', ' + t('wonder.game.correctPosition') : name);
 }
@@ -108,7 +117,9 @@ function renderPosition({ button, label }, index, character, selectedIndex, poin
 function render() {
   document.body.dataset.scene = showingReference ? 'reveal' : phase;
   revealToast.hidden = !started || !['reveal', 'shuffling'].includes(phase);
-  revealToast.textContent = t(phase === 'shuffling' ? 'wonder.game.shuffling' : 'wonder.game.revealToast');
+  revealMessage.textContent = t(phase === 'shuffling' ? 'wonder.game.shuffling' : 'wonder.game.revealToast');
+  revealCountdown.hidden = phase !== 'reveal';
+  revealCountdown.textContent = String(revealCountdownValue);
   const correctCount = swapping ? null : lineup.filter((character, index) => character === paradeOrder[index]).length;
   if (!swapping) stageProgress.textContent = phase === 'restored' ? `${round + 1} / ${paradeRhythms.length}` : `${phase === 'swap' || phase === 'completed' ? correctCount : 0} / ${paradeOrder.length}`;
   positions.forEach((card, index) => {
@@ -134,7 +145,12 @@ function render() {
     renderBeatSlots(patternLabel, pattern, rhythmPhase === 'show' ? pattern.length : beat);
     patternLabel.classList.toggle('is-error', rhythmRetry);
     rhythmStart.disabled = rhythmPhase === 'show';
+    rhythmStart.hidden = rhythmPhase === 'show';
     rhythmInput.hidden = rhythmPhase !== 'input';
+    rhythmCountdown.hidden = rhythmPhase !== 'show';
+    rhythmCountdown.textContent = String(rhythmCountdownValue);
+    rhythm.classList.toggle('is-revealing', rhythmPhase === 'show');
+    rhythm.classList.toggle('is-input', rhythmPhase === 'input');
   }
   referenceButton.hidden = phase !== 'swap';
   referenceButton.disabled = swapping || showingReference;
@@ -163,26 +179,33 @@ function saveLineup() {
   if (embedded) window.parent.postMessage({ type: 'novaland:wonder-state', checkpoint: { lineup, round } }, window.location.origin);
 }
 
-async function swap(from, target) {
+async function swap(from, target, { focusTarget = false } = {}) {
   if (swapping || phase !== 'swap' || showingReference || guide.open || pause.open) return;
   if (target < 0 || from === target) return;
   [lineup[from], lineup[target]] = [lineup[target], lineup[from]];
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     swapping = true;
     render();
+    const movingCards = [positions[from].button, positions[target].button];
+    movingCards.forEach(button => button.classList.add('is-moving'));
     const first = positions[from].symbol.getBoundingClientRect();
     const second = positions[target].symbol.getBoundingClientRect();
     const dx = second.left - first.left;
     const dy = second.top - first.top;
-    await Promise.allSettled([from, target].map((index, order) => {
-      const direction = order === 0 ? 1 : -1;
-      positions[index].symbol.getAnimations().forEach(animation => animation.cancel());
-      return positions[index].symbol.animate([
-        { transform: `translate(${dx * direction}px, ${dy * direction}px)` },
-        { transform: `translate(${dx * direction / 2}px, ${dy * direction / 2 - direction * 22}px)` },
-        { transform: 'none' }
-      ], { duration: 300, easing: 'ease-out' }).finished;
-    }));
+    try {
+      await Promise.allSettled([from, target].map((index, order) => {
+        const direction = order === 0 ? 1 : -1;
+        positions[index].symbol.getAnimations().forEach(animation => animation.cancel());
+        return positions[index].symbol.animate([
+          { transform: `translate(${dx * direction}px, ${dy * direction}px) scale(.98)` },
+          { transform: `translate(${dx * direction * .48}px, ${dy * direction * .48 - 30}px) scale(1.035)` },
+          { transform: 'translate(0, 0) scale(1)' }
+        ], { duration: 440, easing: 'cubic-bezier(.2, .8, .2, 1)' }).finished;
+      }));
+    }
+    finally {
+      movingCards.forEach(button => button.classList.remove('is-moving'));
+    }
     swapping = false;
   }
   const solved = isParadeReady(lineup);
@@ -191,7 +214,7 @@ async function swap(from, target) {
   saveLineup();
   render();
   if (phase === 'restored') revealRhythm();
-  else positions[target].button.focus();
+  else if (focusTarget) positions[target].button.focus();
 }
 
 positions.forEach(({ button }, index) => {
@@ -204,18 +227,48 @@ positions.forEach(({ button }, index) => {
 
 function bindSwapDrag(board, positions, onDrop, onDrag = () => {}) {
   let drag = null;
+  let preview;
+
+  function updatePreview(event) {
+    if (!preview) return;
+    preview.style.left = `${event.clientX}px`;
+    preview.style.top = `${event.clientY}px`;
+  }
+
+  function clearDrag() {
+    if (!drag) return;
+    positions[drag.from].button.classList.remove('is-dragging');
+    preview?.remove();
+    preview = null;
+    drag = null;
+  }
 
   board.addEventListener('pointerdown', event => {
     if (drag || !event.isPrimary || event.button !== 0) return;
     const from = positions.findIndex(({ button }) => button.contains(event.target));
     if (from < 0 || positions[from].button.disabled) return;
     drag = { from, pointerId: event.pointerId, target: -1 };
-    positions[from].button.setPointerCapture(event.pointerId);
+    const source = positions[from];
+    const bounds = source.symbol.getBoundingClientRect();
+    preview = document.createElement('span');
+    preview.className = 'wonder-drag-preview';
+    preview.setAttribute('aria-hidden', 'true');
+    const symbol = document.createElement('span');
+    symbol.className = 'wonder-game__symbol';
+    symbol.dataset.character = source.symbol.dataset.character;
+    symbol.style.width = `${bounds.width}px`;
+    preview.append(symbol);
+    document.body.append(preview);
+    source.button.classList.add('is-dragging');
+    updatePreview(event);
+    source.button.setPointerCapture(event.pointerId);
+    event.preventDefault();
     onDrag(drag);
   });
 
   board.addEventListener('pointermove', event => {
     if (drag?.pointerId !== event.pointerId) return;
+    updatePreview(event);
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     const target = positions.findIndex(({ button }, index) => index !== drag.from && button.contains(hit));
     if (target === drag.target) return;
@@ -226,16 +279,22 @@ function bindSwapDrag(board, positions, onDrop, onDrag = () => {}) {
   board.addEventListener('pointerup', event => {
     if (drag?.pointerId !== event.pointerId) return;
     const { from } = drag;
-    drag = null;
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     const target = positions.findIndex(({ button }) => button.contains(hit));
+    clearDrag();
     onDrop(from, target);
     onDrag(drag);
   });
 
   board.addEventListener('lostpointercapture', event => {
     if (drag?.pointerId !== event.pointerId) return;
-    drag = null;
+    clearDrag();
+    onDrag(drag);
+  });
+
+  board.addEventListener('pointercancel', event => {
+    if (drag?.pointerId !== event.pointerId) return;
+    clearDrag();
     onDrag(drag);
   });
 }
@@ -248,10 +307,13 @@ bindSwapDrag(board, positions, swap, nextDrag => {
 const practiceBoard = document.querySelector('[data-wonder-practice]');
 const practiceStatus = document.querySelector('[data-wonder-practice-status]');
 const practiceReset = document.querySelector('[data-wonder-practice-reset]');
+const practiceCountdown = document.querySelector('[data-wonder-practice-countdown]');
 const practicePositions = paradeOrder.map(() => createCard(practiceBoard));
 let practiceLineup = [];
 let practiceMode = 'position';
 let practiceReveal = true;
+let practicePhase = 'observe';
+let practiceCountdownValue = Math.ceil(patternDuration / 1000);
 let demoPhase = 'ready';
 let demoBeat = 0;
 const demoPattern = paradeRhythms[0];
@@ -324,6 +386,7 @@ function selectPractice(mode) {
   if (mode === 'rhythm' && previous !== mode) revealDemo();
   else if (mode !== 'rhythm') window.clearTimeout(demoTimer);
   window.clearTimeout(practiceTimer);
+  window.clearInterval(practiceCountdownTimer);
   if (mode === 'position' && practiceReveal) schedulePracticeShuffle();
 }
 
@@ -331,32 +394,49 @@ practiceTabs.forEach(button => button.addEventListener('click', () => selectPrac
 let practiceSelected = -1;
 let practiceDrag = null;
 
+function setPracticeStatus(lines) {
+  const fragment = document.createDocumentFragment();
+  lines.forEach((line, index) => {
+    if (index) fragment.append(document.createElement('br'));
+    fragment.append(line);
+  });
+  practiceStatus.replaceChildren(fragment);
+}
+
 function renderPractice() {
   const solved = !practiceReveal && isParadeReady(practiceLineup);
   practicePositions.forEach((card, index) => {
     const character = practiceLineup[index];
-    card.button.disabled = practiceReveal;
+    card.button.disabled = practiceReveal || practicePhase === 'shuffle';
     card.symbol.dataset.character = character;
     renderPosition(card, index, character, practiceSelected, practiceDrag, !practiceReveal && character === paradeOrder[index]);
   });
-  practiceReset.disabled = practiceReveal;
+  practiceReset.disabled = practiceReveal || practicePhase === 'shuffle';
   practiceReset.textContent = t('mission.demoReset');
-  practiceStatus.textContent = t(practiceReveal ? 'wonder.game.reveal' : solved ? 'wonder.game.restored' : practiceDrag || practiceSelected >= 0 ? 'wonder.game.swapHelp' : 'wonder.game.practiceSwap');
+  practiceCountdown.hidden = practicePhase !== 'observe';
+  practiceCountdown.textContent = String(practiceCountdownValue);
+  practiceCountdown.setAttribute('aria-label', t('wonder.game.practiceCountdown', { count: practiceCountdownValue }));
+  if (practicePhase === 'restore' && !solved && !practiceDrag && practiceSelected < 0) setPracticeStatus([t('wonder.game.practiceShuffleStatusTitle'), t('wonder.game.practiceShuffleStatusCopy')]);
+  else setPracticeStatus([practicePhase === 'restore' ? solved ? t('wonder.game.restored') : t('wonder.game.swapHelp') : t('wonder.game.practiceObserveStatus')]);
 }
 
 function resetPractice() {
+  window.clearTimeout(practiceTimer);
+  window.clearInterval(practiceCountdownTimer);
   practiceReveal = true;
+  practicePhase = 'observe';
+  practiceCountdownValue = Math.ceil(patternDuration / 1000);
   practiceLineup = [...paradeOrder];
   practiceSelected = -1;
   renderPractice();
 }
 
-function swapPractice(from, target) {
+function swapPractice(from, target, { focusTarget = false } = {}) {
   if (practiceReveal || target < 0 || target === from) return;
   [practiceLineup[from], practiceLineup[target]] = [practiceLineup[target], practiceLineup[from]];
   practiceSelected = target;
   renderPractice();
-  practicePositions[target].button.focus();
+  if (focusTarget) practicePositions[target].button.focus();
 }
 
 practicePositions.forEach(({ button }, index) => {
@@ -368,7 +448,7 @@ practicePositions.forEach(({ button }, index) => {
   button.addEventListener('keydown', event => {
     if (!directions.includes(event.key)) return;
     event.preventDefault();
-    if (!event.repeat) swapPractice(index, getSwapTarget(index, event.key));
+    if (!event.repeat) swapPractice(index, getSwapTarget(index, event.key), { focusTarget: true });
   });
 });
 bindSwapDrag(practiceBoard, practicePositions, swapPractice, nextDrag => {
@@ -377,10 +457,24 @@ bindSwapDrag(practiceBoard, practicePositions, swapPractice, nextDrag => {
 });
 function schedulePracticeShuffle() {
   window.clearTimeout(practiceTimer);
+  window.clearInterval(practiceCountdownTimer);
+  const deadline = Date.now() + patternDuration;
+  const updateCountdown = () => {
+    practiceCountdownValue = Math.max(1, Math.ceil((deadline - Date.now()) / 1000));
+    renderPractice();
+  };
+  updateCountdown();
+  practiceCountdownTimer = window.setInterval(updateCountdown, 200);
   practiceTimer = window.setTimeout(() => {
+    window.clearInterval(practiceCountdownTimer);
     practiceReveal = false;
+    practicePhase = 'shuffle';
     [practiceLineup[0], practiceLineup[1]] = [practiceLineup[1], practiceLineup[0]];
     renderPractice();
+    practiceTimer = window.setTimeout(() => {
+      practicePhase = 'restore';
+      renderPractice();
+    }, 700);
   }, patternDuration);
 }
 
@@ -397,14 +491,24 @@ referenceButton.addEventListener('click', () => {
 
 function schedulePosition() {
   window.clearTimeout(positionTimer);
+  window.clearInterval(revealCountdownTimer);
+  if (phase === 'reveal' && !showingReference) {
+    const deadline = Date.now() + patternDuration;
+    const updateCountdown = () => {
+      revealCountdownValue = Math.max(1, Math.ceil((deadline - Date.now()) / 1000));
+      render();
+    };
+    updateCountdown();
+    revealCountdownTimer = window.setInterval(updateCountdown, 200);
+  }
   render();
   positionTimer = window.setTimeout(() => {
     if (showingReference) {
       showingReference = false;
       render();
-      positions[0].button.focus();
       return;
     }
+    window.clearInterval(revealCountdownTimer);
     phase = 'shuffling';
     render();
     positionTimer = window.setTimeout(() => {
@@ -412,7 +516,6 @@ function schedulePosition() {
       phase = 'swap';
       saveLineup();
       render();
-      positions[0].button.focus();
     }, 1200);
   }, patternDuration);
 }
@@ -424,10 +527,19 @@ function resumePosition() {
 
 function revealRhythm() {
   window.clearTimeout(rhythmTimer);
+  window.clearInterval(rhythmCountdownTimer);
   rhythmRetry = false;
   rhythmPhase = 'show';
+  const deadline = Date.now() + patternDuration;
+  const updateCountdown = () => {
+    rhythmCountdownValue = Math.max(1, Math.ceil((deadline - Date.now()) / 1000));
+    render();
+  };
+  updateCountdown();
+  rhythmCountdownTimer = window.setInterval(updateCountdown, 200);
   render();
   rhythmTimer = window.setTimeout(() => {
+    window.clearInterval(rhythmCountdownTimer);
     rhythmPhase = 'input';
     render();
   }, patternDuration);
@@ -488,7 +600,9 @@ function exitMission() {
 
 function openGuide() {
   window.clearTimeout(positionTimer);
+  window.clearInterval(revealCountdownTimer);
   window.clearTimeout(rhythmTimer);
+  window.clearInterval(rhythmCountdownTimer);
   resetPractice();
   selectPractice('position');
   demoPhase = 'ready';
@@ -500,6 +614,7 @@ function openGuide() {
 
 function closeGuide() {
   window.clearTimeout(practiceTimer);
+  window.clearInterval(practiceCountdownTimer);
   window.clearTimeout(demoTimer);
   if (started) {
     guideModal.close();
@@ -516,7 +631,6 @@ guideStartButton.addEventListener('click', () => {
   started = true;
   render();
   guideModal.close();
-  title.focus({ preventScroll: true });
   window.clearTimeout(practiceTimer);
   resumePosition();
 });
@@ -524,7 +638,9 @@ function openPause() {
   if (swapping) return;
   if (!started || pause.open || guide.open) return;
   window.clearTimeout(rhythmTimer);
+  window.clearInterval(rhythmCountdownTimer);
   window.clearTimeout(positionTimer);
+  window.clearInterval(revealCountdownTimer);
   pauseModal.open({ focusTarget: resumeButton, opener: document.activeElement });
 }
 pause.addEventListener('close', () => {
@@ -542,7 +658,7 @@ document.addEventListener('keydown', event => {
   }
   if (!guide.open && !pause.open && phase === 'swap' && selected >= 0 && directions.includes(event.key)) {
     event.preventDefault();
-    if (!event.repeat) swap(selected, getSwapTarget(selected, event.key));
+    if (!event.repeat) swap(selected, getSwapTarget(selected, event.key), { focusTarget: true });
     return;
   }
   if (event.key !== 'Escape' || event.repeat || guide.open || pause.open) return;
@@ -583,7 +699,6 @@ window.addEventListener('storage', event => {
 
 initializeLanguage();
 render();
-title.focus();
 if (embedded) window.parent.postMessage({ type: 'novaland:wonder-ready' }, window.location.origin);
 else if (!started) openGuide();
 else resumePosition();
