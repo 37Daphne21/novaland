@@ -120,7 +120,8 @@ function createEmbeddedMission(facilityId) {
       frameUrl.searchParams.set('mission-preview', previewPhase);
     }
     frame.contentWindow.location.replace(frameUrl.href);
-    modal.open({ focusTarget: frame, opener: document.querySelector('[data-mission-open]') });
+    const opener = facilityId === 'cosmic' ? document.activeElement : document.querySelector('[data-mission-open]');
+    modal.open({ focusTarget: frame, opener });
   }
   return { entry, frame, open, close: modal.close };
 }
@@ -152,9 +153,13 @@ window.addEventListener('message', (event) => {
     if (event.data?.type === 'novaland:cosmic-ready') {
       cosmicFrame.contentWindow.postMessage({ type: 'novaland:cosmic-restore', checkpoint: progress.missions.cosmic?.checkpoint }, window.location.origin);
     }
-    if (event.data?.type === 'novaland:cosmic-state' && progress.missions.cosmic.phase !== 'completed') {
-      updateMissionProgress(progress, 'cosmic', { phase: event.data.complete ? 'testing' : 'playing', checkpoint: event.data.checkpoint });
-      controlRoom.refreshState();
+    if (event.data?.type === 'novaland:cosmic-arrived' && progress.missions.cosmic.phase !== 'completed'
+      && facilities.every(({ id }) => progress.facilities[id].status === 'completed')) {
+      const arrived = updateMissionProgress(progress, 'cosmic', {
+        phase: 'testing',
+        checkpoint: { activeSignals: facilities.map(({ id }) => id) }
+      });
+      finishCosmicVoyage(arrived);
     }
     if (event.data?.type === 'novaland:cosmic-finish') {
       const finished = finishCosmicVoyage(progress);
@@ -266,6 +271,10 @@ function getFacility(facilityId) {
 }
 
 function enterControlRoom(facility) {
+  if (facility.id === 'cosmic') {
+    navigation.push({ screen: 'map', cosmicPlay: true });
+    return;
+  }
   window.setTimeout(() => {
     controlRoom.show(facility, { announce: true });
     navigation?.push({ screen: 'control-room', facilityId: facility.id }, { applyRoute: false });
@@ -382,7 +391,8 @@ function applyNavigationRoute(route, { previousRoute, source } = {}) {
   if (route.screen === 'control-room' && route.facilityId === 'wonder' && route.wonderPlay && readProgress(currentExplorer).facilities.wonder.status !== 'locked') {
     openWonder(route.previewPhase);
   }
-  if (route.screen === 'control-room' && route.facilityId === 'cosmic' && route.cosmicPlay) {
+  if (route.screen === 'map' && route.cosmicPlay
+    && facilities.every(({ id }) => readProgress(currentExplorer).facilities[id].status === 'completed')) {
     openCosmic(route.previewPhase);
   }
 }
@@ -564,6 +574,8 @@ if (shouldPreviewMission) {
   enterMap(previewExplorer);
   if (!missionPreview.valid) {
     toast.show('지원하지 않는 시설 또는 테스트 단계야. 테스트 주소를 확인해줘.');
+  } else if (missionPreview.facility === 'cosmic') {
+    navigation.push({ screen: 'map', cosmicPlay: true, previewPhase: missionPreview.phase });
   } else {
     const facility = getFacility(missionPreview.facility);
     controlRoom.show(facility);

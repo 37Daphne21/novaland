@@ -325,7 +325,7 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
     const cosmicCard = `
       <button class="map-facility-card map-facility-card--cosmic is-state-${state.cosmicVoyage.state}${isCosmicSelected ? ' is-selected' : ''}${isCosmicEntryEnabled ? ' is-guided' : ''}${!isCosmicSealed && !isCosmicEntryEnabled ? ' is-awaiting-guide' : ''}" type="button" data-facility="cosmic" data-control-room-entry aria-pressed="${isCosmicSelected}"${isCosmicEntryEnabled ? '' : ' aria-disabled="true" tabindex="-1"'} style="--marker-x: ${cosmicPosition.x}%; --marker-y: ${cosmicPosition.y}%; --mobile-marker-x: ${cosmicMobilePosition.x}%; --mobile-marker-y: ${cosmicMobilePosition.y}%;">
         <span class="map-facility-card__number">${getIcon(cosmicState.icon)}</span>
-        <span class="map-facility-card__content"><strong>${cosmicName}</strong><i>${cosmicState.label}</i></span>
+        <span class="map-facility-card__content"><strong>${cosmicName}</strong><i>${isCosmicSealed ? cosmicState.label : t('cosmic.voyage.board')}</i></span>
       </button>
     `;
 
@@ -351,7 +351,7 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
       <span class="cosmic-status__content">
         <strong>${cosmicName}</strong>
         <small>${isCosmicSealed ? uiCopy.cosmicCondition : getFacilityText(state.cosmicVoyage, 'type')}</small>
-        <i>${getIcon(cosmicState.icon)}${cosmicState.label}</i>
+        <i>${getIcon(cosmicState.icon)}${isCosmicSealed ? cosmicState.label : t('cosmic.voyage.board')}</i>
       </span>
     `;
   }
@@ -477,7 +477,7 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
 
   function selectFacility(button) {
     const facility = getFacility(button?.dataset.facility);
-    const isMapEntry = button?.hasAttribute('data-control-room-entry');
+    const isMapEntry = button?.hasAttribute('data-control-room-entry') || facility?.id === 'cosmic';
 
     if (!facility) {
       return;

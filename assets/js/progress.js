@@ -161,7 +161,7 @@ export function getMissionPreview() {
     luna: ['control-room', 'guide', 'play', 'completed'],
     spark: ['control-room', 'control-room-completed', 'guide', 'play', 'testing', 'completed'],
     wonder: ['control-room', 'control-room-completed', 'guide', 'play', 'rhythm', 'completed'],
-    cosmic: ['control-room', 'guide', 'play', 'completed']
+    cosmic: ['play', 'completed', 'spark-ride']
   };
   const stage = params.get('stage');
   const stagedSparkPhase = facility === 'spark' && phase === 'play';

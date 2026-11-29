@@ -1202,7 +1202,9 @@ Control Room, Guide, Countdown, Play, Pause, Fail과 Complete는 공통 Mission 
 - 컬러: Pearl White 중심광과 네 시설의 Aurora
 - 결과: Explorer Certification, Passport 최종 상태와 Ending 연결
 
-현재 1단계 관제실은 네 시설의 복구 신호가 중심 관문에 모두 도착한 준비 상태를 보여준다. 전용 관제실 배경 이미지는 확정 전이므로 Pearl White 중심광과 네 시설 색이 섞이는 CSS Aurora 배경을 임시로 사용하며, 전용 2560×1440 WebP가 확정되면 해당 배경으로 교체한다. 이 단계에서는 아직 구현되지 않은 Play를 시작할 수 있는 Button을 노출하지 않는다.
+원더 복구 후 MAP에서 코스믹 관문이 점등되고 탑승이 해금된다. 노바랜드와 지구를 잇는 통로는 탑승 후 영상에서 완성된다. 탐험가는 복구한 코스터에 타고 출발한다. 루나의 빛이 레일을 비추고, 스파크의 전력이 열차를 가속하며, 원더의 퍼레이드 조명이 마지막 공명으로 합류한다. 관문 앞에서 네 시설의 색이 진주빛으로 합쳐지고, 열차가 열린 통로를 지나면 지구가 응답한다. EVE가 마지막 인사를 전하고 최종 탑승권과 Explorer Certification을 한 번 발급한다.
+
+영상은 같은 열차의 앞자리 시점을 유지하다가 네 공명이 관문을 완성하는 순간에 바깥 시점으로 전환한다. 첫 제작 컷은 스파크의 전력을 받아 원더 방향으로 가속하는 구간이다. 재탑승은 출발부터 재생하며, 건너뛰기는 EVE의 마지막 장면으로 이동한다. 마지막 장면에서 Passport 기록을 열 수 있다.
 
 ---
 
@@ -1267,7 +1269,8 @@ Control Room, Guide, Countdown, Play, Pause, Fail과 Complete는 공통 Mission 
 | wonder | rhythm | 위치 복구 후 첫 리듬 판 |
 | wonder | completed | 퍼레이드 완료 및 Passport 기록 |
 | wonder | control-room-completed | 복구 완료 관제실 |
-| cosmic | control-room | 네 시설 공명이 모인 COSMIC 관제실 준비 상태 |
+| cosmic | play | MAP 탑승 뒤 자동 항해와 지구 응답 |
+| cosmic | completed | EVE의 마지막 장면과 최종 여권 |
 
 SPARK의 `play`에는 `&stage=1`부터 `&stage=4`까지 붙여 해당 단계의 배치 화면에 진입한다. 생략하면 1단계다. `testing`은 4단계 충전 완료에서 시작하며 LAUNCH Button으로 발사 연출과 완료·Passport 기록까지 확인한다. 실패 화면은 시간 제한이 없는 SPARK에 없다.
 

@@ -124,8 +124,8 @@ test('WONDER control room, guide and play previews unlock the hall without writi
   assert.equal(progressFixture('?facility=wonder&mission-preview=testing').getMissionPreview().valid, false);
 });
 
-test('COSMIC control room preview restores all four facility signals without writing to storage', () => {
-  const api = progressFixture('?facility=cosmic&mission-preview=control-room');
+test('COSMIC boarding preview restores all four facility signals without writing to storage', () => {
+  const api = progressFixture('?facility=cosmic&mission-preview=play');
   const saved = JSON.stringify(api.createProgress(api.explorer));
   api.window.localStorage.setItem('novaLandProgress', saved);
   assert.equal(api.getMissionPreview().valid, true);
