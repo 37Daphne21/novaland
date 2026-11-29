@@ -431,9 +431,9 @@ SPARK ENERGY TOWER의 4단계 Core 게임은 공통 Checkpoint에 위치·회전
 
 ## Phase 5. COSMIC VOYAGE와 Ending
 
-상태: 예정
+상태: 진행 중
 
-- [ ] 네 시설 완료 조건 확인
+- [x] 네 시설 완료 조건 확인과 COSMIC 관제실 Preview
 - [ ] 봉인 해제와 Gate 개방
 - [ ] 네 시설 에너지 연결
 - [ ] Pearl White와 Aurora 연출

@@ -50,7 +50,7 @@ function progressFixture(search = '') {
   const localStorage = storage();
   const events = [];
   const window = { location: { hostname: 'localhost', search }, localStorage, dispatchEvent: event => events.push(event.type) };
-  const api = load('progress.js', ['getMissionPreview', 'createProgress', 'readProgress', 'saveProgress', 'clearProgress', 'recordFacilityCompletion', 'updateMissionProgress', 'getRestorationState'], { facilities, window, isPreviewLocation, ...missionState, Event, getLanguage: () => 'ko', t: key => key });
+  const api = load('progress.js', ['getMissionPreview', 'createProgress', 'readProgress', 'saveProgress', 'clearProgress', 'recordFacilityCompletion', 'updateMissionProgress', 'getRestorationState', 'finishCosmicVoyage'], { facilities, window, isPreviewLocation, ...missionState, Event, getLanguage: () => 'ko', t: key => key });
   return { ...api, window, events, explorer: { id: 'regression', issuedAt: '2026-09-05T00:00:00Z' } };
 }
 
@@ -122,6 +122,34 @@ test('WONDER control room, guide and play previews unlock the hall without writi
     assert.equal(api.window.localStorage.getItem('novaLandProgress'), saved);
   }
   assert.equal(progressFixture('?facility=wonder&mission-preview=testing').getMissionPreview().valid, false);
+});
+
+test('COSMIC control room preview restores all four facility signals without writing to storage', () => {
+  const api = progressFixture('?facility=cosmic&mission-preview=control-room');
+  const saved = JSON.stringify(api.createProgress(api.explorer));
+  api.window.localStorage.setItem('novaLandProgress', saved);
+  assert.equal(api.getMissionPreview().valid, true);
+  const progress = api.readProgress(api.explorer);
+  assert.equal(api.getRestorationState(progress).completed, 4);
+  assert.deepEqual(Object.values(progress.facilities).map((facility) => facility.status), ['completed', 'completed', 'completed', 'completed']);
+  assert.equal(api.window.localStorage.getItem('novaLandProgress'), saved);
+});
+
+test('COSMIC unlocks its final record only after crossing and preserves the issue date', () => {
+  const api = progressFixture();
+  let progress = api.createProgress(api.explorer);
+  for (const facility of facilities) progress = api.recordFacilityCompletion(progress, facility);
+  assert.equal(api.finishCosmicVoyage(progress).missions.cosmic.phase, 'idle');
+  progress = api.updateMissionProgress(progress, 'cosmic', {
+    phase: 'testing',
+    checkpoint: { activeSignals: facilities.map(({ id }) => id) }
+  });
+  const finished = api.finishCosmicVoyage(progress);
+  assert.equal(finished.missions.cosmic.phase, 'completed');
+  const restored = api.readProgress(api.explorer);
+  assert.equal(restored.missions.cosmic.checkpoint.finishedAt, finished.missions.cosmic.checkpoint.finishedAt);
+  assert.equal(api.finishCosmicVoyage(restored), restored);
+  assert.equal(api.getRestorationState(restored).completed, 4);
 });
 
 test('SPARK saves resume state and persists one completion, stamp and WONDER unlock', () => {

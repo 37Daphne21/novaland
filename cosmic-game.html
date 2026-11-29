@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>COSMIC VOYAGE</title>
+  <link rel="stylesheet" href="./assets/css/reset.css">
+  <link rel="stylesheet" href="./assets/css/common.css">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/cosmic-game.css">
+</head>
+<body class="cosmic-game">
+  <header class="cosmic-game__header">
+    <div class="cosmic-game__identity"><h1 tabindex="-1">COSMIC VOYAGE</h1><p data-i18n="cosmic.game.objective">네 공명을 중심광으로 연결하세요.</p></div>
+    <div class="cosmic-game__progress"><h2 data-cosmic-stage-title data-i18n="cosmic.game.title">HARMONY GATE</h2><b data-cosmic-progress aria-live="polite">0 / 4</b></div>
+    <nav class="cosmic-game__tools"><button class="ui-button ui-button--secondary" type="button" data-cosmic-guide-open data-i18n="mission.guideButton">가이드</button><button class="ui-button ui-button--icon" type="button" data-cosmic-pause data-i18n-aria-label="mission.pause" aria-label="일시정지">Ⅱ</button></nav>
+  </header>
+  <main class="cosmic-game__stage" data-cosmic-stage>
+    <section class="cosmic-game__gate" aria-labelledby="cosmic-gate-title">
+      <span class="cosmic-game__orbit cosmic-game__orbit--outer" aria-hidden="true"></span><span class="cosmic-game__orbit cosmic-game__orbit--inner" aria-hidden="true"></span>
+      <div class="cosmic-game__core" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h2 id="cosmic-gate-title" data-cosmic-gate-label data-i18n="cosmic.game.gateStandby">중심 관문 대기</h2>
+      <p data-cosmic-instruction data-i18n="cosmic.game.activateHelp">각 시설의 공명을 선택해 중심광으로 연결하세요.</p>
+      <ol class="cosmic-game__signals" data-cosmic-signals></ol>
+    </section>
+    <section class="cosmic-game__result ui-panel" data-cosmic-result hidden aria-labelledby="cosmic-result-title">
+      <span class="ui-panel__eyebrow" data-i18n="cosmic.game.gateOpenEyebrow">GATE OPEN</span><h2 id="cosmic-result-title" data-i18n="cosmic.game.gateOpen">COSMIC GATE가 열렸어요</h2><p data-i18n="cosmic.game.gateOpenCopy">네 시설의 공명이 하나의 순환이 되어 두 세계를 잇는 항로가 열렸어요.</p><button class="ui-button ui-button--primary" type="button" data-cosmic-finish data-i18n="cosmic.game.cross">관문 통과</button><button class="ui-button ui-button--secondary" type="button" data-cosmic-exit data-i18n="mission.toControlRoom">관제실로 돌아가기</button>
+    </section>
+    <aside class="cosmic-game__eve" aria-label="EVE" aria-live="polite" aria-atomic="true"><span><img src="./assets/images/common/eve.webp" alt=""></span><div><b>EVE</b><p data-eve-message></p></div></aside>
+  </main>
+  <dialog class="ui-dialog mission-dialog" data-cosmic-guide aria-labelledby="cosmic-guide-title">
+    <section class="mission-flow ui-panel"><header class="mission-flow__header"><div class="mission-flow__identity"><span class="ui-panel__eyebrow">COSMIC VOYAGE</span><h2 data-i18n="mission.guideButton">가이드</h2></div><button class="ui-button ui-button--icon mission-guide__close" type="button" data-cosmic-guide-close data-i18n-aria-label="mission.guideClose" aria-label="미션 가이드 닫기">×</button></header><div class="mission-phase mission-guide"><div class="mission-guide__visual cosmic-guide__visual" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div><div class="mission-guide__content"><span class="ui-panel__eyebrow">HARMONY GATE</span><h3 id="cosmic-guide-title" data-i18n="cosmic.game.guideTitle">네 신호를 하나로 모으세요</h3><ol class="ui-info-list ui-info-list--boxed ui-info-list--angular"><li class="ui-info-list__item"><b>01</b><span class="ui-info-list__content"><strong data-i18n="cosmic.game.guideSignal">공명 선택</strong><small data-i18n="cosmic.game.guideSignalHelp">네 시설의 빛을 하나씩 선택해 Gate에 연결하세요.</small></span></li><li class="ui-info-list__item"><b>02</b><span class="ui-info-list__content"><strong data-i18n="cosmic.game.guideGate">중심광 점등</strong><small data-i18n="cosmic.game.guideGateHelp">네 신호가 모이면 Pearl White 중심광이 켜지고 항로가 열려요.</small></span></li></ol><button class="ui-button ui-button--primary" type="button" data-cosmic-guide-start data-i18n="cosmic.game.begin">공명 연결 시작</button><button class="ui-button ui-button--secondary" type="button" data-cosmic-guide-return data-i18n="mission.guideReturn" hidden>게임으로 돌아가기</button></div></div></section>
+  </dialog>
+  <dialog class="ui-dialog mission-dialog" data-cosmic-pause-dialog aria-labelledby="cosmic-pause-title"><section class="ui-panel ui-overlay__dialog mission-result mission-result--paused"><h2 id="cosmic-pause-title" data-i18n="mission.pause">일시정지</h2><div class="wonder-game__actions"><button class="ui-button ui-button--primary" type="button" data-cosmic-resume data-i18n="mission.resume">계속하기</button><button class="ui-button ui-button--secondary" type="button" data-cosmic-pause-exit data-i18n="mission.toControlRoom">관제실로 돌아가기</button></div></section></dialog>
+  <script type="module" src="./assets/js/cosmic-game.js"></script>
+</body>
+</html>

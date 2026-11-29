@@ -20,6 +20,14 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
   let pageTurn = null;
   let pageHintShown = false;
 
+  function getFacilityRecordIds() {
+    if (!explorer) {
+      return [];
+    }
+    const stamps = readProgress(explorer).stamps;
+    return ['coaster', 'luna', 'spark', 'wonder'].filter((facilityId) => stamps.some((stamp) => stamp.facilityId === facilityId));
+  }
+
   function renderTitle() {
     if (!title) {
       return;
@@ -89,22 +97,35 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
     const records = passport.querySelectorAll('[data-passport-facility-record]');
     const authorityContent = passport.querySelector('.passport__page-content--authority');
     const authorityLabel = passport.querySelector('[data-passport-authority-label]');
+    const profileLabel = passport.querySelector('[data-passport-profile-label]');
     const pages = getPassportPages();
     const showFacilityRecord = pages.includes(facilityRecord) && facilityRecord !== '' && facilityRecord !== 'identity';
     const identityPage = passport.querySelector('.passport__page--profile');
-    identityPage?.classList.toggle('is-blank', showFacilityRecord);
-    if (showFacilityRecord) {
-      identityPage?.setAttribute('aria-hidden', 'true');
-    } else {
-      identityPage?.removeAttribute('aria-hidden');
-    }
-    records.forEach((record) => { record.hidden = record.dataset.passportFacilityRecord !== facilityRecord; });
+    const facilityRecords = getFacilityRecordIds();
+    const recordIndex = facilityRecords.indexOf(facilityRecord);
+    const pairStart = mobilePassport.matches ? recordIndex : Math.floor(recordIndex / 2) * 2;
+    const isCosmic = facilityRecord === 'cosmic' && showFacilityRecord;
+    const recordPair = isCosmic ? ['cosmic', 'cosmic'] : showFacilityRecord ? [facilityRecords[pairStart] ?? '', mobilePassport.matches ? '' : facilityRecords[pairStart + 1] ?? ''] : ['', ''];
+    identityPage?.classList.toggle('is-record-page', showFacilityRecord);
+    records.forEach((record) => {
+      const pageRecord = record.closest('.passport__page--authority') ? recordPair[0] : recordPair[1];
+      record.hidden = record.dataset.passportFacilityRecord !== pageRecord;
+    });
     if (authorityContent) {
       authorityContent.hidden = showFacilityRecord;
     }
     if (authorityLabel) {
-      const facilityNumber = facilityRecord === 'coaster' ? '01' : facilityRecord === 'luna' ? '02' : facilityRecord === 'spark' ? '03' : facilityRecord === 'wonder' ? '04' : '';
-      authorityLabel.textContent = showFacilityRecord ? `FACILITY RESTORATION ${facilityNumber}` : 'NOVA LAND AUTHORITY';
+      const facilityNumber = recordPair[0] ? String(facilityRecords.indexOf(recordPair[0]) + 1).padStart(2, '0') : '';
+      authorityLabel.textContent = isCosmic ? 'FINAL BOARDING PASS' : showFacilityRecord ? `FACILITY RESTORATION ${facilityNumber}` : 'NOVA LAND AUTHORITY';
+    }
+    if (profileLabel) {
+      const facilityNumber = recordPair[1] ? String(facilityRecords.indexOf(recordPair[1]) + 1).padStart(2, '0') : '';
+      profileLabel.textContent = isCosmic ? 'EXPLORER CERTIFICATION' : recordPair[1] ? `FACILITY RESTORATION ${facilityNumber}` : 'EXPLORER IDENTITY';
+    }
+    if (isCosmic) {
+      const date = readProgress(explorer).missions.cosmic.checkpoint.finishedAt;
+      passport.querySelector('[data-cosmic-issued]').textContent = date.slice(0, 10).replaceAll('-', '.');
+      passport.querySelectorAll('[data-cosmic-explorer]').forEach((name) => { name.textContent = explorer.name; });
     }
     const pageIndex = Math.max(0, pages.indexOf(facilityRecord));
     if (previousPage) {
@@ -120,16 +141,25 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
   }
 
   function getPassportPages() {
-    const pages = mobilePassport.matches ? ['', 'identity'] : [''];
-    if (explorer) {
-      const stamps = readProgress(explorer).stamps;
-      ['coaster', 'luna', 'spark', 'wonder'].forEach((facilityId) => {
-        if (stamps.some((stamp) => stamp.facilityId === facilityId)) {
-          pages.push(facilityId);
-        }
-      });
+    const facilityRecords = getFacilityRecordIds();
+    const cosmicRecord = explorer && readProgress(explorer).missions.cosmic?.checkpoint?.finishedAt ? ['cosmic'] : [];
+    if (mobilePassport.matches) {
+      return ['', 'identity', ...facilityRecords, ...cosmicRecord];
     }
-    return pages;
+    return ['', ...facilityRecords.filter((_, index) => index % 2 === 0), ...cosmicRecord];
+  }
+
+  function getPassportPageId(recordId) {
+    if (recordId === 'cosmic') return getPassportPages().includes(recordId) ? recordId : '';
+    if (!recordId || recordId === 'identity') {
+      return recordId;
+    }
+    const facilityRecords = getFacilityRecordIds();
+    const recordIndex = facilityRecords.indexOf(recordId);
+    if (recordIndex < 0 || mobilePassport.matches) {
+      return recordIndex < 0 ? '' : recordId;
+    }
+    return facilityRecords[Math.floor(recordIndex / 2) * 2];
   }
 
   function movePassportPage(direction) {
@@ -208,6 +238,8 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
     cancelPageTurn();
     if (!mobilePassport.matches && facilityRecord === 'identity') {
       facilityRecord = '';
+    } else {
+      facilityRecord = getPassportPageId(facilityRecord);
     }
     if (passport?.classList.contains('is-archive')) {
       preparePassport();
@@ -237,7 +269,7 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
     cancelPageTurn();
     passport?.classList.remove('is-awarding');
     explorer = explorerData;
-    facilityRecord = stamp;
+    facilityRecord = getPassportPageId(stamp);
     renderTitle();
     renderLogs();
     if (tabName === 'passport') {

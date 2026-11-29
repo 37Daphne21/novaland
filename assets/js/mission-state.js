@@ -21,6 +21,10 @@ export function getMissionRestoreState(savedMission = {}) {
 }
 
 export function findRestorableMissionId(progress) {
-  return Object.keys(progress?.missions ?? {}).find((facilityId) => progress.facilities?.[facilityId]?.status === 'available'
-    && getMissionRestoreState(progress.missions[facilityId]).shouldRestore) ?? '';
+  const facilityId = Object.keys(progress?.missions ?? {}).find((id) => progress.facilities?.[id]?.status === 'available'
+    && getMissionRestoreState(progress.missions[id]).shouldRestore);
+  if (facilityId) return facilityId;
+  const facilities = Object.values(progress?.facilities ?? {});
+  return facilities.length === 4 && facilities.every((facility) => facility.status === 'completed')
+    && getMissionRestoreState(progress?.missions?.cosmic).shouldRestore ? 'cosmic' : '';
 }

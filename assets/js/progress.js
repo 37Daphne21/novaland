@@ -10,6 +10,7 @@ let previewProgress = null;
 let unsavedProgress = null;
 const FACILITY_STATUSES = new Set(['available', 'locked', 'completed']);
 const facilityIds = facilities.map((facility) => facility.id);
+const missionIds = [...facilityIds, 'cosmic'];
 
 function toIsoString(value, fallback = new Date()) {
   const date = value ? new Date(value) : fallback;
@@ -56,7 +57,7 @@ export function createProgress(explorer = null) {
       status: index === 0 ? 'available' : 'locked',
       completedAt: null
     }])),
-    missions: Object.fromEntries(facilityIds.map((facilityId) => [facilityId, {
+    missions: Object.fromEntries(missionIds.map((facilityId) => [facilityId, {
       phase: 'idle',
       checkpoint: null,
       attempts: 0,
@@ -83,9 +84,18 @@ function normalizeProgress(value, explorer) {
     updatedAt: toIsoString(value.updatedAt, new Date(fallback.updatedAt))
   };
 
-  facilityIds.forEach((facilityId) => {
+  missionIds.forEach((facilityId) => {
     const savedFacility = value.facilities?.[facilityId];
     const savedMission = value.missions?.[facilityId];
+    if (facilityId === 'cosmic') {
+      progress.missions.cosmic = {
+        phase: MISSION_PHASES.has(savedMission?.phase) ? savedMission.phase : 'idle',
+        checkpoint: savedMission?.checkpoint ?? null,
+        attempts: Number.isInteger(savedMission?.attempts) && savedMission.attempts >= 0 ? savedMission.attempts : 0,
+        updatedAt: savedMission?.updatedAt ? toIsoString(savedMission.updatedAt) : null
+      };
+      return;
+    }
     progress.facilities[facilityId] = {
       status: FACILITY_STATUSES.has(savedFacility?.status) ? savedFacility.status : fallback.facilities[facilityId].status,
       completedAt: savedFacility?.completedAt ? toIsoString(savedFacility.completedAt) : null
@@ -150,7 +160,8 @@ export function getMissionPreview() {
     coaster: ['control-room', 'control-room-completed', 'guide', 'countdown', 'play', 'failed', 'testing', 'completed'],
     luna: ['control-room', 'guide', 'play', 'completed'],
     spark: ['control-room', 'control-room-completed', 'guide', 'play', 'testing', 'completed'],
-    wonder: ['control-room', 'control-room-completed', 'guide', 'play', 'rhythm', 'completed']
+    wonder: ['control-room', 'control-room-completed', 'guide', 'play', 'rhythm', 'completed'],
+    cosmic: ['control-room', 'guide', 'play', 'completed']
   };
   const stage = params.get('stage');
   const stagedSparkPhase = facility === 'spark' && phase === 'play';
@@ -205,13 +216,13 @@ export function readProgress(explorer = null) {
   if (preview) {
     if (previewProgress) return cloneProgress(previewProgress);
     const initial = createProgress(explorer);
-    previewProgress = preview.valid && (['luna', 'spark', 'wonder'].includes(preview.facility) || ['completed', 'control-room-completed'].includes(preview.phase))
+    previewProgress = preview.valid && (['luna', 'spark', 'wonder', 'cosmic'].includes(preview.facility) || ['completed', 'control-room-completed'].includes(preview.phase))
       ? recordFacilityCompletion(initial, facilities.find((facility) => facility.id === 'coaster'))
       : initial;
-    if (preview.valid && ['spark', 'wonder'].includes(preview.facility)) previewProgress = recordFacilityCompletion(previewProgress, facilities.find((facility) => facility.id === 'luna'));
-    if (preview.valid && preview.facility === 'wonder') {
+    if (preview.valid && ['spark', 'wonder', 'cosmic'].includes(preview.facility)) previewProgress = recordFacilityCompletion(previewProgress, facilities.find((facility) => facility.id === 'luna'));
+    if (preview.valid && ['wonder', 'cosmic'].includes(preview.facility)) {
       previewProgress = recordFacilityCompletion(previewProgress, facilities.find((facility) => facility.id === 'spark'));
-      if (['completed', 'control-room-completed'].includes(preview.phase)) {
+      if (preview.facility === 'cosmic' || ['completed', 'control-room-completed'].includes(preview.phase)) {
         previewProgress = recordFacilityCompletion(previewProgress, facilities.find((facility) => facility.id === 'wonder'));
       }
     }
@@ -277,7 +288,7 @@ export function getRestorationState(progress) {
 }
 
 export function updateMissionProgress(progress, facilityId, updates = {}) {
-  if (!facilityIds.includes(facilityId)) {
+  if (!missionIds.includes(facilityId)) {
     return progress;
   }
   const currentMission = progress.missions[facilityId];
@@ -291,6 +302,18 @@ export function updateMissionProgress(progress, facilityId, updates = {}) {
     updatedAt
   };
   return saveProgress(nextProgress);
+}
+
+export function finishCosmicVoyage(progress) {
+  const mission = progress.missions.cosmic;
+  if (mission?.phase !== 'testing' || getRestorationState(progress).completed !== facilityIds.length
+    || !facilityIds.every((id) => mission.checkpoint?.activeSignals?.includes(id))) {
+    return progress;
+  }
+  return updateMissionProgress(progress, 'cosmic', {
+    phase: 'completed',
+    checkpoint: { ...mission.checkpoint, finishedAt: new Date().toISOString() }
+  });
 }
 
 export function recordFacilityCompletion(progress, facility) {

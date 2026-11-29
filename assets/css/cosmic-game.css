@@ -1,0 +1,270 @@
+.cosmic-game {
+  min-height: 100svh;
+  color: #f5fbff;
+  background: radial-gradient(circle at 50% 43%, rgba(242, 253, 255, .16), transparent 19%), radial-gradient(ellipse at 16% 24%, rgba(140, 114, 255, .38), transparent 42%), radial-gradient(ellipse at 84% 28%, rgba(255, 110, 182, .3), transparent 43%), radial-gradient(ellipse at 50% 90%, rgba(255, 184, 74, .26), transparent 48%), #060b1a;
+}
+
+.cosmic-game__header {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.cosmic-game__identity h1,
+.cosmic-game__progress h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.cosmic-game__identity p,
+.cosmic-game__gate > p {
+  color: rgba(235, 248, 255, .76);
+  font-size: .875rem;
+}
+
+.cosmic-game__progress {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: .75rem;
+  align-items: center;
+  padding: .75rem 1rem;
+  border: .0625rem solid rgba(236, 250, 255, .34);
+  border-radius: 1rem;
+  background: rgba(8, 16, 42, .7);
+}
+
+.cosmic-game__progress b {
+  color: #fff;
+}
+
+.cosmic-game__tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+.cosmic-game__stage {
+  position: relative;
+  display: grid;
+  min-height: calc(100svh - 6rem);
+  place-items: center;
+  overflow: clip;
+}
+
+.cosmic-game__gate {
+  position: relative;
+  display: grid;
+  width: min(43rem, 88vw);
+  min-height: min(38rem, 70svh);
+  place-items: center;
+  padding: 4rem 2rem;
+  text-align: center;
+}
+
+.cosmic-game__gate h2 {
+  z-index: 1;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.cosmic-game__gate > p {
+  z-index: 1;
+  max-width: 34rem;
+  margin: .75rem 0 0;
+}
+
+.cosmic-game__orbit,
+.cosmic-game__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.cosmic-game__orbit {
+  border: .0625rem solid rgba(226, 246, 255, .25);
+}
+
+.cosmic-game__orbit--outer {
+  width: min(39rem, 86vw);
+  aspect-ratio: 1;
+  box-shadow: 0 0 3rem rgba(177, 228, 255, .12);
+}
+
+.cosmic-game__orbit--inner {
+  width: min(22rem, 52vw);
+  aspect-ratio: 1;
+  border-color: rgba(243, 252, 255, .46);
+}
+
+.cosmic-game__core {
+  width: clamp(7rem, 16vw, 11rem);
+  aspect-ratio: 1;
+  border: .125rem solid rgba(245, 252, 255, .74);
+  background: radial-gradient(circle, rgba(255, 255, 255, .82), rgba(178, 235, 255, .22) 36%, transparent 69%);
+  box-shadow: 0 0 2.75rem rgba(198, 244, 255, .42), inset 0 0 2rem rgba(255, 255, 255, .28);
+}
+
+.cosmic-game__signals {
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(8rem, 1fr));
+  gap: 8rem min(16rem, 36vw);
+  width: min(38rem, 84vw);
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cosmic-game__signal {
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  min-width: 0;
+  padding: .5rem;
+  color: #f8fcff;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cosmic-game__signal > span {
+  width: 3rem;
+  aspect-ratio: 1;
+  border: .125rem solid var(--signal-color);
+  border-radius: 50%;
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--signal-color) 65%, transparent);
+}
+
+.cosmic-game__signal:nth-child(1) { --signal-color: #8c72ff; }
+.cosmic-game__signal:nth-child(2) { --signal-color: #51e7cc; }
+.cosmic-game__signal:nth-child(3) { --signal-color: #ffb84a; }
+.cosmic-game__signal:nth-child(4) { --signal-color: #ff6eb6; }
+
+.cosmic-game__signal strong {
+  max-width: 13rem;
+  font-size: .75rem;
+  letter-spacing: .04em;
+}
+
+.cosmic-game__signal small {
+  color: rgba(235, 248, 255, .7);
+}
+
+.cosmic-game__signal:hover:not(:disabled) > span,
+.cosmic-game__signal:focus-visible > span,
+.cosmic-game__signal[aria-pressed="true"] > span {
+  background: var(--signal-color);
+  box-shadow: 0 0 2rem color-mix(in srgb, var(--signal-color) 72%, transparent);
+}
+
+.cosmic-game__signal[aria-pressed="true"] {
+  color: var(--signal-color);
+}
+
+.cosmic-game__stage.is-complete .cosmic-game__core {
+  box-shadow: 0 0 5rem rgba(246, 253, 255, .78), inset 0 0 2.5rem rgba(255, 255, 255, .66);
+}
+
+.cosmic-game__result {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: min(27rem, calc(100% - 2rem));
+  padding: 2rem;
+  border-color: rgba(241, 252, 255, .72);
+  text-align: center;
+  background: linear-gradient(135deg, rgba(12, 22, 54, .94), rgba(33, 19, 63, .9));
+  box-shadow: 0 0 3rem rgba(212, 245, 255, .22);
+}
+
+.cosmic-game__result h2,
+.cosmic-game__result p {
+  margin: 0;
+}
+
+.cosmic-game__eve {
+  position: absolute;
+  z-index: 3;
+  bottom: 1.25rem;
+  left: 1.5rem;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: .75rem;
+  width: min(31rem, calc(100% - 3rem));
+  padding: .75rem 1rem;
+  border: .0625rem solid rgba(216, 244, 255, .35);
+  border-radius: .75rem;
+  background: rgba(7, 12, 33, .82);
+}
+
+.cosmic-game__eve img {
+  width: 100%;
+  filter: hue-rotate(188deg) saturate(.72) brightness(1.18);
+}
+
+.cosmic-game__eve p {
+  margin: .25rem 0 0;
+  font-size: .875rem;
+}
+
+.cosmic-guide__visual {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  place-items: center;
+}
+
+.cosmic-guide__visual i,
+.cosmic-guide__visual span {
+  width: 3rem;
+  aspect-ratio: 1;
+  border: .125rem solid #dff8ff;
+  border-radius: 50%;
+  box-shadow: 0 0 1rem rgba(211, 246, 255, .38);
+}
+
+.cosmic-guide__visual i:nth-of-type(1) { border-color: #8c72ff; }
+.cosmic-guide__visual i:nth-of-type(2) { border-color: #51e7cc; }
+.cosmic-guide__visual i:nth-of-type(3) { border-color: #ffb84a; }
+.cosmic-guide__visual i:nth-of-type(4) { border-color: #ff6eb6; }
+
+@media (max-width: 48rem) {
+  .cosmic-game__header {
+    grid-template-columns: 1fr auto;
+    padding: 1rem;
+  }
+
+  .cosmic-game__progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .cosmic-game__gate {
+    min-height: calc(100svh - 10rem);
+    padding-inline: 1rem;
+  }
+
+  .cosmic-game__signals {
+    gap: 6rem 18vw;
+  }
+
+  .cosmic-game__signal strong {
+    font-size: .625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-game__core,
+  .cosmic-game__signal > span {
+    transition: none;
+  }
+}

@@ -43,6 +43,7 @@ export function createControlRoomController({ getExplorer, onShowScreen, showToa
   const step = document.querySelector('[data-control-room-step]');
   const checkItem = document.querySelector('[data-control-room-check-item]');
   const check = document.querySelector('[data-control-room-check]');
+  const cosmicCore = document.querySelector('[data-control-room-cosmic-core]');
   const missionStart = document.querySelector('[data-mission-open]');
   const operationStatus = document.querySelector('[data-control-room-operation]');
   const eve = createEveController(document.querySelector('.eve-panel--control'), {
@@ -53,6 +54,9 @@ export function createControlRoomController({ getExplorer, onShowScreen, showToa
   let facility = null;
 
   function getMessage(nextFacility, isCompleted) {
+    if (nextFacility.id === 'cosmic') {
+      return t('control.cosmicEve');
+    }
     if (nextFacility.id === 'wonder') {
       if (isCompleted) return t('facility.wonder.restored');
       return t(normalizeParadeCheckpoint(readProgress(getExplorer?.()).missions.wonder?.checkpoint) ? 'facility.wonder.resume' : 'control.wonderEve');
@@ -80,13 +84,14 @@ export function createControlRoomController({ getExplorer, onShowScreen, showToa
     const isLuna = nextFacility.id === 'luna';
     const isSpark = nextFacility.id === 'spark';
     const isWonder = nextFacility.id === 'wonder';
+    const isCosmic = nextFacility.id === 'cosmic';
     const savedCheckpoint = progress.missions[nextFacility.id]?.checkpoint;
     const checkpoint = isWonder ? normalizeParadeCheckpoint(savedCheckpoint) : savedCheckpoint;
     const wonderReady = isWonder && (isCompleted || (checkpoint && isParadeReady(checkpoint.lineup)));
     const wonderService = isCompleted ? 'control.wonderRunning' : wonderReady ? 'control.wonderLaunched' : 'control.wonderService';
     const sparkSteps = isCompleted ? 4 : checkpoint ? checkpoint.stageIndex + (checkpoint.phase === 'charged' ? 1 : 0) : 0;
     const restoredPrefix = isLuna ? 'control.lunaRestored' : isSpark ? 'control.sparkRestored' : 'control.restored';
-    const objectivePrefix = isWonder ? 'wonderObjective' : isCompleted ? (isLuna ? 'lunaRestoredObjective' : isSpark ? 'sparkRestoredObjective' : 'restoredObjective') : isLuna ? 'lunaObjective' : isSpark ? 'sparkObjective' : 'objective';
+    const objectivePrefix = isCosmic ? 'cosmicObjective' : isWonder ? 'wonderObjective' : isCompleted ? (isLuna ? 'lunaRestoredObjective' : isSpark ? 'sparkRestoredObjective' : 'restoredObjective') : isLuna ? 'lunaObjective' : isSpark ? 'sparkObjective' : 'objective';
     const detail = document.querySelector('[data-control-room-detail]');
     const objectivePanel = document.querySelector('.control-room__objective');
     const statusPanel = document.querySelector('.control-room__status');
@@ -98,6 +103,9 @@ export function createControlRoomController({ getExplorer, onShowScreen, showToa
         document.querySelector('.control-room__column--brief').append(objectivePanel);
         document.querySelector('.control-room__layout').append(statusPanel);
       }
+    }
+    if (cosmicCore) {
+      cosmicCore.hidden = !isCosmic;
     }
     const coasterProgress = isCoaster ? getCoasterProgress(progress, isCompleted) : { connections: 0, steps: 0 };
 
@@ -112,19 +120,19 @@ export function createControlRoomController({ getExplorer, onShowScreen, showToa
       type.textContent = getFacilityText(nextFacility, 'type');
     }
     if (alert) {
-      alert.textContent = t(isWonder ? (isCompleted ? 'control.wonderRunning' : wonderReady ? 'control.wonderLineupConfirmed' : 'control.wonderAlert') : isCompleted ? `${restoredPrefix}Alert` : isLuna ? 'control.lunaAlert' : isSpark ? 'control.sparkAlert' : 'control.systemAlert');
+      alert.textContent = t(isCosmic ? 'control.cosmicAlert' : isWonder ? (isCompleted ? 'control.wonderRunning' : wonderReady ? 'control.wonderLineupConfirmed' : 'control.wonderAlert') : isCompleted ? `${restoredPrefix}Alert` : isLuna ? 'control.lunaAlert' : isSpark ? 'control.sparkAlert' : 'control.systemAlert');
     }
     if (status) {
-      status.textContent = t(isWonder ? (wonderReady ? wonderService : checkpoint ? 'control.inProgress' : 'control.wonderStatus') : isCompleted ? `${restoredPrefix}Status` : checkpoint ? 'control.inProgress' : isLuna ? 'control.lunaStatus' : isSpark ? 'control.sparkStatus' : isCoaster ? 'control.coasterStatus' : 'control.pendingStatus');
+      status.textContent = t(isCosmic ? 'control.cosmicStatus' : isWonder ? (wonderReady ? wonderService : checkpoint ? 'control.inProgress' : 'control.wonderStatus') : isCompleted ? `${restoredPrefix}Status` : checkpoint ? 'control.inProgress' : isLuna ? 'control.lunaStatus' : isSpark ? 'control.sparkStatus' : isCoaster ? 'control.coasterStatus' : 'control.pendingStatus');
     }
     if (objectiveEyebrow) {
-      objectiveEyebrow.textContent = t(isCompleted ? 'control.restoredObjectiveEyebrow' : 'control.objectiveEyebrow');
+      objectiveEyebrow.textContent = t(isCosmic ? 'control.cosmicObjectiveEyebrow' : isCompleted ? 'control.restoredObjectiveEyebrow' : 'control.objectiveEyebrow');
     }
     if (objectiveTitle) {
-      objectiveTitle.textContent = t(isWonder ? (isCompleted ? 'control.wonderRunning' : 'control.wonderObjectiveTitle') : isCompleted ? `${restoredPrefix}ObjectiveTitle` : isLuna ? 'control.lunaObjectiveTitle' : isSpark ? 'control.sparkObjectiveTitle' : 'control.objectiveTitle');
+      objectiveTitle.textContent = t(isCosmic ? 'control.cosmicObjectiveTitle' : isWonder ? (isCompleted ? 'control.wonderRunning' : 'control.wonderObjectiveTitle') : isCompleted ? `${restoredPrefix}ObjectiveTitle` : isLuna ? 'control.lunaObjectiveTitle' : isSpark ? 'control.sparkObjectiveTitle' : 'control.objectiveTitle');
     }
     if (objective) {
-      objective.textContent = t(isWonder ? (isCompleted ? 'facility.wonder.restored' : 'control.wonderObjective') : isCompleted ? `${restoredPrefix}Objective` : isLuna ? 'control.lunaObjective' : isSpark ? 'control.sparkObjective' : isCoaster ? 'control.coasterObjective' : 'control.pendingObjective');
+      objective.textContent = t(isCosmic ? 'control.cosmicObjective' : isWonder ? (isCompleted ? 'facility.wonder.restored' : 'control.wonderObjective') : isCompleted ? `${restoredPrefix}Objective` : isLuna ? 'control.lunaObjective' : isSpark ? 'control.sparkObjective' : isCoaster ? 'control.coasterObjective' : 'control.pendingObjective');
     }
     objectiveSteps.forEach((step) => {
       if (step.title) {
@@ -135,40 +143,40 @@ export function createControlRoomController({ getExplorer, onShowScreen, showToa
       }
     });
     if (service) {
-      service.textContent = t(isWonder ? wonderService : isLuna ? (isCompleted ? 'control.lunaRestored' : 'control.lunaService') : isSpark ? (isCompleted ? 'control.sparkRestored' : 'control.sparkService') : isCompleted ? 'control.trainRunning' : 'control.trainStopped');
+      service.textContent = t(isCosmic ? 'control.cosmicService' : isWonder ? wonderService : isLuna ? (isCompleted ? 'control.lunaRestored' : 'control.lunaService') : isSpark ? (isCompleted ? 'control.sparkRestored' : 'control.sparkService') : isCompleted ? 'control.trainRunning' : 'control.trainStopped');
     }
     if (rail) {
-      rail.textContent = isWonder ? t(isCompleted ? 'control.wonderStageActive' : 'control.wonderStandby') : isLuna ? t('control.lunaPrisms') : isSpark ? t(isCompleted ? 'control.sparkCoreStable' : 'control.sparkCoreUnstable') : `${coasterProgress.connections} / 9`;
+      rail.textContent = isCosmic ? t('control.cosmicConnectionValue') : isWonder ? t(isCompleted ? 'control.wonderStageActive' : 'control.wonderStandby') : isLuna ? t('control.lunaPrisms') : isSpark ? t(isCompleted ? 'control.sparkCoreStable' : 'control.sparkCoreUnstable') : `${coasterProgress.connections} / 9`;
     }
     railSegments.forEach((segment, index) => { segment.classList.toggle('is-active', index < coasterProgress.connections); });
-    document.querySelector('.control-room__segments').hidden = isLuna || isSpark || isWonder;
-    [['connection', 'railConnection', 'lunaConnection', 'sparkConnection', 'wonderStage'], ['step', 'restorationStep', 'lunaFlowers', 'sparkSequence', 'wonderCast'], ['check', 'systemCheck', 'lunaLotus', 'sparkCharge', 'wonderOrder']].forEach(([name, commonKey, lunaKey, sparkKey, wonderKey]) => {
+    document.querySelector('.control-room__segments').hidden = isLuna || isSpark || isWonder || isCosmic;
+    [['connection', 'railConnection', 'lunaConnection', 'sparkConnection', 'wonderStage', 'cosmicConnection'], ['step', 'restorationStep', 'lunaFlowers', 'sparkSequence', 'wonderCast', 'cosmicStep'], ['check', 'systemCheck', 'lunaLotus', 'sparkCharge', 'wonderOrder', 'cosmicCheck']].forEach(([name, commonKey, lunaKey, sparkKey, wonderKey, cosmicKey]) => {
       const label = document.querySelector(`[data-control-room-${name}-label]`);
-      label.textContent = t(`control.${isWonder ? wonderKey : isLuna ? lunaKey : isSpark ? sparkKey : commonKey}`);
+      label.textContent = t(`control.${isCosmic ? cosmicKey : isWonder ? wonderKey : isLuna ? lunaKey : isSpark ? sparkKey : commonKey}`);
     });
     document.querySelector('[data-control-room-start-description]').textContent = t(isLuna ? 'control.lunaStartDescription' : isSpark ? 'control.sparkStartDescription' : isWonder ? 'wonder.game.title' : 'control.startDescription');
     const roomIcons = screen.querySelectorAll('use');
     roomIcons.forEach(icon => {
       if (!icon.dataset.originalHref) icon.dataset.originalHref = icon.getAttribute('href');
       const original = icon.dataset.originalHref;
-      const facilityIcon = isLuna || isSpark || isWonder ? original.replace('#icon-rail', '#icon-signal').replace('#icon-shield', '#icon-mission') : original;
+      const facilityIcon = isLuna || isSpark || isWonder || isCosmic ? original.replace('#icon-rail', '#icon-signal').replace('#icon-shield', '#icon-mission') : original;
       icon.setAttribute('href', facilityIcon);
     });
     if (step) {
-      step.textContent = isWonder ? `${isCompleted ? paradeOrder.length : checkpoint?.lineup.filter((character, index) => character === paradeOrder[index]).length ?? 0} / ${paradeOrder.length}` : isLuna ? `${isCompleted ? 3 : checkpoint?.collected?.length ?? 0} / 3` : isSpark ? `${sparkSteps} / 4` : `${coasterProgress.steps} / 3`;
+      step.textContent = isCosmic ? t('control.cosmicStepValue') : isWonder ? `${isCompleted ? paradeOrder.length : checkpoint?.lineup.filter((character, index) => character === paradeOrder[index]).length ?? 0} / ${paradeOrder.length}` : isLuna ? `${isCompleted ? 3 : checkpoint?.collected?.length ?? 0} / 3` : isSpark ? `${sparkSteps} / 4` : `${coasterProgress.steps} / 3`;
     }
-    checkItem?.classList.toggle('is-warning', isWonder ? !wonderReady : !isCompleted);
+    checkItem?.classList.toggle('is-warning', isCosmic ? false : isWonder ? !wonderReady : !isCompleted);
     if (check) {
-      check.textContent = t(isLuna ? (isCompleted ? 'control.lunaBloom' : checkpoint?.collected?.length === 3 ? 'control.lunaReady' : 'control.lunaSleeping') : isSpark ? (isCompleted ? 'control.sparkChargeComplete' : 'control.sparkChargeEmpty') : isCompleted ? 'control.inspectionComplete' : 'control.inspectionRequired');
+      check.textContent = t(isCosmic ? 'control.cosmicCheckValue' : isLuna ? (isCompleted ? 'control.lunaBloom' : checkpoint?.collected?.length === 3 ? 'control.lunaReady' : 'control.lunaSleeping') : isSpark ? (isCompleted ? 'control.sparkChargeComplete' : 'control.sparkChargeEmpty') : isCompleted ? 'control.inspectionComplete' : 'control.inspectionRequired');
       if (isSpark) check.textContent = `${sparkSteps * 25}%`;
       if (isWonder) check.textContent = wonderReady && !isCompleted ? t('wonder.game.rhythmProgress', { count: checkpoint.round }) : t(wonderReady ? 'control.wonderReady' : 'control.wonderPending');
     }
     if (missionStart) {
-      missionStart.hidden = (!isCoaster && !isLuna && !isSpark && !(isWonder && facilityStatus === 'available')) || isCompleted;
+      missionStart.hidden = (!isCoaster && !isLuna && !isSpark && !isCosmic && !(isWonder && facilityStatus === 'available')) || isCompleted;
       missionStart.disabled = false;
       missionStart.classList.toggle('is-pending', false);
       const label = missionStart.querySelector('strong');
-      label.dataset.i18n = checkpoint && !isCompleted ? 'mission.resume' : 'mission.start';
+      label.dataset.i18n = checkpoint && !isCompleted ? 'mission.resume' : isCosmic ? 'cosmic.game.begin' : 'mission.start';
       label.textContent = t(label.dataset.i18n);
     }
     if (operationStatus) {

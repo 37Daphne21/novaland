@@ -490,6 +490,8 @@ Explorer Passport는 단순 프로필 카드가 아니라 노바랜드 안에서
 
 네 시설 복구 후 COSMIC VOYAGE가 개방되면 최종 탑승권과 Explorer Certification이 추가된다.
 
+Archive의 PC Passport 시설 기록은 한 장의 왼쪽·오른쪽 권면을 순서대로 함께 사용한다. 시설 기록 두 개가 차면 다음 양면으로 넘기며, 완료 상태는 `✓ RESTORED`로 표시한다. 모바일은 한 권면씩 순서대로 보여준다.
+
 #### Passport 표지
 
 표지는 실제 여권의 소장감과 노바랜드의 미래적인 관제 기술을 결합한다.
@@ -1200,6 +1202,8 @@ Control Room, Guide, Countdown, Play, Pause, Fail과 Complete는 공통 Mission 
 - 컬러: Pearl White 중심광과 네 시설의 Aurora
 - 결과: Explorer Certification, Passport 최종 상태와 Ending 연결
 
+현재 1단계 관제실은 네 시설의 복구 신호가 중심 관문에 모두 도착한 준비 상태를 보여준다. 전용 관제실 배경 이미지는 확정 전이므로 Pearl White 중심광과 네 시설 색이 섞이는 CSS Aurora 배경을 임시로 사용하며, 전용 2560×1440 WebP가 확정되면 해당 배경으로 교체한다. 이 단계에서는 아직 구현되지 않은 Play를 시작할 수 있는 Button을 노출하지 않는다.
+
 ---
 
 ## 개발 기준
@@ -1263,6 +1267,7 @@ Control Room, Guide, Countdown, Play, Pause, Fail과 Complete는 공통 Mission 
 | wonder | rhythm | 위치 복구 후 첫 리듬 판 |
 | wonder | completed | 퍼레이드 완료 및 Passport 기록 |
 | wonder | control-room-completed | 복구 완료 관제실 |
+| cosmic | control-room | 네 시설 공명이 모인 COSMIC 관제실 준비 상태 |
 
 SPARK의 `play`에는 `&stage=1`부터 `&stage=4`까지 붙여 해당 단계의 배치 화면에 진입한다. 생략하면 1단계다. `testing`은 4단계 충전 완료에서 시작하며 LAUNCH Button으로 발사 연출과 완료·Passport 기록까지 확인한다. 실패 화면은 시간 제한이 없는 SPARK에 없다.
 

@@ -124,7 +124,7 @@
               <div class="passport__book">
                 <div class="passport__cover passport__cover--back" aria-hidden="true"></div>
                 <div class="passport__page passport__page--profile">
-                  <header><span class="passport__page-label">EXPLORER IDENTITY</span></header>
+                  <header><span class="passport__page-label" data-passport-profile-label>EXPLORER IDENTITY</span></header>
                   <div class="passport__page-content passport__page-content--profile">
                     <div class="passport__portrait"><img src="./assets/images/common/explorer-female.webp" alt="여성 Nova Land Explorer 프로필 이미지" data-passport-portrait><span aria-hidden="true"></span></div>
                     <dl>
@@ -137,6 +137,11 @@
                     </dl>
                     <div class="passport__seal" data-i18n-aria-label="intro.passport.seal" aria-label="Explorer 등록 완료"><img src="./assets/images/common/stamp-explorer-registered.svg" alt=""></div>
                   </div>
+                  <div class="passport__facility-record" data-passport-facility-record="coaster" hidden><span>MOVEMENT FACILITY</span><h3>NOVA COASTER</h3><img src="./assets/images/common/stamp-coaster-restored.svg" alt=""><p data-i18n="passport.coasterRecord">Rail Network 복구와 열차 운행 재개가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-coaster-date>—</dd></div><div><dt>STATUS</dt><dd>✓ RESTORED</dd></div></dl><p data-passport-coaster-coupon>—</p></div>
+                  <div class="passport__facility-record" data-passport-facility-record="luna" hidden><span>LIFE FACILITY</span><h3>LUNA LIGHT GARDEN</h3><img src="./assets/images/common/stamp-luna-restored.svg" alt=""><p data-i18n="passport.lunaRecord">정원 생명 신호와 중앙 연꽃의 개화가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-luna-date>—</dd></div><div><dt>STATUS</dt><dd>✓ RESTORED</dd></div></dl><p data-passport-luna-coupon>—</p></div>
+                  <div class="passport__facility-record" data-passport-facility-record="spark" hidden><span>ENERGY FACILITY</span><h3>SPARK ENERGY TOWER</h3><img src="./assets/images/common/stamp-spark-restored.svg" alt=""><p data-i18n="passport.sparkRecord">에너지 코어 안정화와 도시 전력 공급 재개가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-spark-date>—</dd></div><div><dt>STATUS</dt><dd>✓ RESTORED</dd></div></dl><p data-passport-spark-coupon>—</p></div>
+                  <div class="passport__facility-record" data-passport-facility-record="wonder" hidden><span>JOY FACILITY</span><h3>WONDER PARADE HALL</h3><img src="./assets/images/common/stamp-wonder-restored.svg" alt=""><p data-i18n="passport.wonderRecord">출연진의 위치와 리듬을 복구해 퍼레이드가 재개됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-wonder-date>—</dd></div><div><dt>STATUS</dt><dd>✓ RESTORED</dd></div></dl></div>
+                  <div class="passport__facility-record" data-passport-facility-record="cosmic" hidden><span>HARMONY</span><h3>EXPLORER CERTIFICATION</h3><p data-cosmic-explorer></p><p data-i18n="cosmic.ending">탐험가님이 이어 준 빛으로, 노바랜드는 다시 지구에 신호를 보낼 수 있어요. 함께 돌아와 줘서 고마워요. — EVE</p></div>
                   <footer class="passport__page-footer"><p class="passport__serial" data-passport-serial>NL · INITIAL ISSUE</p></footer>
                 </div>
                 <div class="passport__leaf">
@@ -151,10 +156,11 @@
                         <div><dt>ACCESS STATUS</dt><dd>AUTHORIZED</dd></div>
                       </dl>
                     </div>
-                    <div class="passport__facility-record" data-passport-facility-record="coaster" hidden><span>MOVEMENT FACILITY</span><h3>NOVA COASTER</h3><img src="./assets/images/common/stamp-coaster-restored.svg" alt=""><p data-i18n="passport.coasterRecord">Rail Network 복구와 열차 운행 재개가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-coaster-date>—</dd></div><div><dt>STATUS</dt><dd>RESTORED</dd></div></dl><p data-passport-coaster-coupon>—</p></div>
-                    <div class="passport__facility-record" data-passport-facility-record="luna" hidden><span>LIFE FACILITY</span><h3>LUNA LIGHT GARDEN</h3><img src="./assets/images/common/stamp-luna-restored.svg" alt=""><p data-i18n="passport.lunaRecord">정원 생명 신호와 중앙 연꽃의 개화가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-luna-date>—</dd></div><div><dt>STATUS</dt><dd>RESTORED</dd></div></dl><p data-passport-luna-coupon>—</p></div>
-                    <div class="passport__facility-record" data-passport-facility-record="spark" hidden><span>ENERGY FACILITY</span><h3>SPARK ENERGY TOWER</h3><img src="./assets/images/common/stamp-spark-restored.svg" alt=""><p data-i18n="passport.sparkRecord">에너지 코어 안정화와 도시 전력 공급 재개가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-spark-date>—</dd></div><div><dt>STATUS</dt><dd>RESTORED</dd></div></dl><p data-passport-spark-coupon>—</p></div>
-                    <div class="passport__facility-record" data-passport-facility-record="wonder" hidden><span>JOY FACILITY</span><h3>WONDER PARADE HALL</h3><img src="./assets/images/common/stamp-wonder-restored.svg" alt=""><p data-i18n="passport.wonderRecord">출연진의 위치와 리듬을 복구해 퍼레이드가 재개됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-wonder-date>—</dd></div><div><dt>STATUS</dt><dd>RESTORED</dd></div></dl></div>
+                    <div class="passport__facility-record" data-passport-facility-record="coaster" hidden><span>MOVEMENT FACILITY</span><h3>NOVA COASTER</h3><img src="./assets/images/common/stamp-coaster-restored.svg" alt=""><p data-i18n="passport.coasterRecord">Rail Network 복구와 열차 운행 재개가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-coaster-date>—</dd></div><div><dt>STATUS</dt><dd>✓ RESTORED</dd></div></dl><p data-passport-coaster-coupon>—</p></div>
+                    <div class="passport__facility-record" data-passport-facility-record="luna" hidden><span>LIFE FACILITY</span><h3>LUNA LIGHT GARDEN</h3><img src="./assets/images/common/stamp-luna-restored.svg" alt=""><p data-i18n="passport.lunaRecord">정원 생명 신호와 중앙 연꽃의 개화가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-luna-date>—</dd></div><div><dt>STATUS</dt><dd>✓ RESTORED</dd></div></dl><p data-passport-luna-coupon>—</p></div>
+                    <div class="passport__facility-record" data-passport-facility-record="spark" hidden><span>ENERGY FACILITY</span><h3>SPARK ENERGY TOWER</h3><img src="./assets/images/common/stamp-spark-restored.svg" alt=""><p data-i18n="passport.sparkRecord">에너지 코어 안정화와 도시 전력 공급 재개가 확인됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-spark-date>—</dd></div><div><dt>STATUS</dt><dd>✓ RESTORED</dd></div></dl><p data-passport-spark-coupon>—</p></div>
+                    <div class="passport__facility-record" data-passport-facility-record="wonder" hidden><span>JOY FACILITY</span><h3>WONDER PARADE HALL</h3><img src="./assets/images/common/stamp-wonder-restored.svg" alt=""><p data-i18n="passport.wonderRecord">출연진의 위치와 리듬을 복구해 퍼레이드가 재개됐습니다.</p><dl><div><dt>RESTORATION</dt><dd data-passport-wonder-date>—</dd></div><div><dt>STATUS</dt><dd>✓ RESTORED</dd></div></dl></div>
+                    <div class="passport__facility-record" data-passport-facility-record="cosmic" hidden><span>FINAL BOARDING PASS</span><h3>COSMIC VOYAGE</h3><p data-cosmic-explorer></p><dl><div><dt>ISSUED</dt><dd data-cosmic-issued></dd></div><div><dt>STATUS</dt><dd>✓ COMPLETED</dd></div></dl><div class="passport__cosmic-mobile"><h3>EXPLORER CERTIFICATION</h3><p data-i18n="cosmic.ending">함께 돌아와 줘서 고마워요. — EVE</p></div></div>
                   </div>
                   <div class="passport__cover passport__leaf-front">
                     <span class="passport__corner passport__corner--one"></span><span class="passport__corner passport__corner--two"></span><span class="passport__corner passport__corner--three"></span><span class="passport__corner passport__corner--four"></span>
@@ -280,6 +286,7 @@
               </section>
             </aside>
             <div class="control-room__column control-room__column--detail" data-control-room-detail hidden></div>
+            <div class="control-room__cosmic-core" data-control-room-cosmic-core aria-hidden="true" hidden><i></i><i></i><i></i><i></i><span></span></div>
             <aside class="control-room__status ui-panel ui-panel--content" aria-labelledby="control-room-status-title">
               <header class="ui-panel__header"><h2 id="control-room-status-title" class="ui-panel__title" data-i18n="control.statusTitle">복구 현황</h2><strong data-control-room-service data-i18n="control.trainStopped">운행 중단</strong></header>
               <dl class="ui-info-list ui-info-list--lined ui-info-list--plain-icons">
@@ -424,6 +431,9 @@
   </dialog>
   <dialog class="wonder-entry" aria-label="WONDER PARADE HALL" data-wonder-entry>
     <iframe title="WONDER PARADE HALL" data-wonder-frame></iframe>
+  </dialog>
+  <dialog class="cosmic-entry" aria-label="COSMIC VOYAGE" data-cosmic-entry>
+    <iframe title="COSMIC VOYAGE" data-cosmic-frame></iframe>
   </dialog>
   <script type="module" src="./assets/js/main.js"></script>
 </body>

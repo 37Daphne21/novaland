@@ -9,8 +9,7 @@ const mapVisuals = {
   coaster: './assets/images/map/bg-map-coaster.webp',
   luna: './assets/images/map/bg-map-luna.webp',
   spark: './assets/images/map/bg-map-spark.webp',
-  wonder: './assets/images/map/bg-map-wonder.webp',
-  cosmic: './assets/images/map/bg-map-cosmic.webp'
+  wonder: './assets/images/map/bg-map-wonder.webp'
 };
 
 function cloneFacility(facility) {
@@ -62,6 +61,7 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
   let requestedMapVisual = 'base';
   let mapVisualRequestId = 0;
   let mapVisualTransition = Promise.resolve();
+  let pendingCosmicLighting = false;
 
   function isRestored() {
     return state.facilities.every((facility) => facility.state === 'completed');
@@ -103,7 +103,7 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
 
   function getProgressVisual() {
     if (isRestored()) {
-      return 'cosmic';
+      return 'base';
     }
 
     const completedFacilities = state.facilities.filter((facility) => facility.state === 'completed');
@@ -448,11 +448,12 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
     render();
 
     if (!nextFacility) {
-      transitionMapVisual('wonder');
+      queueCosmicLighting();
     }
 
     if (!screen.hidden) speakEve(() => getFacilityText(facility, 'completionMessage'), () => {
-      transitionMapVisual(nextFacility ? facility.id : 'cosmic');
+      if (nextFacility) transitionMapVisual(facility.id);
+      else revealCosmicLighting();
       if (!nextFacility) {
         state.selectedFacilityId = 'cosmic';
         guideFacility(state.cosmicVoyage);
@@ -580,8 +581,22 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
     return isRestored() ? () => uiCopy.mapRestored : next ? () => getFacilityText(next, progress.missions[next.id]?.checkpoint && next.resumeMessageKey ? 'resumeMessage' : 'message') : defaultMessage;
   }
 
-  function announceReturn() {
-    transitionMapVisual(getProgressVisual());
+  function queueCosmicLighting() {
+    pendingCosmicLighting = true;
+    if (desktopMapMedia.matches && !prefersReducedMotion && currentMapVisual !== 'wonder') {
+      initializeMapVisual('wonder');
+    }
+  }
+
+  function revealCosmicLighting() {
+    if (!pendingCosmicLighting) return;
+    pendingCosmicLighting = false;
+    transitionMapVisual('base');
+  }
+
+  function announceReturn({ deferLighting = false } = {}) {
+    if (!pendingCosmicLighting) transitionMapVisual(getProgressVisual());
+    else if (!deferLighting) revealCosmicLighting();
     const next = state.facilities.find(facility => facility.state === 'available');
     speakEve(getStartupMessage(), () => { if (next) guideFacility(next); });
   }
@@ -591,7 +606,7 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
     state = createRuntimeState(progress);
     const restored = isRestored();
 
-    initializeMapVisual(restored ? 'cosmic' : 'base');
+    initializeMapVisual('base');
     render();
     playIntro();
     speakEve(getStartupMessage(defaultMessage), () => {
@@ -607,6 +622,8 @@ export function createMapController({ cancelEveSpeech, onEnterControlRoom, speak
 
   return {
     announceReturn,
+    queueCosmicLighting,
+    revealCosmicLighting,
     completeCosmicVoyage,
     completeFacility,
     focusReturnTarget,

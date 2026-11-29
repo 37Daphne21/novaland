@@ -12,7 +12,7 @@ import { createLightGarden } from './luna-light.js';
 import { findRestorableMissionId } from './mission-state.js';
 import { createNavigationController } from './navigation.js';
 import { createProfileEditor } from './profile-editor.js';
-import { clearProgress, getMissionPreview, isMissionPreview, readProgress, updateMissionProgress } from './progress.js';
+import { clearProgress, finishCosmicVoyage, getMissionPreview, isMissionPreview, readProgress, updateMissionProgress } from './progress.js';
 import { createSettingsController } from './settings.js';
 import { createSparkPreviewCheckpoint, isSparkStageCorrect, normalizeSparkCheckpoint, sparkStages } from './spark-game-state.js';
 import { normalizeParadeCheckpoint, paradeOrder, paradeRhythms } from './wonder-game-state.js';
@@ -67,7 +67,7 @@ function updateExplorer(explorer) {
   toast.show(t('profile.saved'));
 }
 
-function showScreen(screenName) {
+function showScreen(screenName, { deferLighting = false } = {}) {
   if (screenName !== 'map') {
     eve.cancel();
   }
@@ -83,7 +83,7 @@ function showScreen(screenName) {
   if (screenName === 'map' && mapStarted) {
     map.render();
     map.playIntro();
-    map.announceReturn();
+    map.announceReturn({ deferLighting });
   }
 }
 
@@ -128,9 +128,13 @@ function createEmbeddedMission(facilityId) {
 const { entry: lunaEntry, frame: lunaFrame, open: openLuna, close: closeLuna } = createEmbeddedMission('luna');
 const { entry: sparkEntry, frame: sparkFrame, open: openSpark, close: closeSpark } = createEmbeddedMission('spark');
 const { entry: wonderEntry, frame: wonderFrame, open: openWonder, close: closeWonder } = createEmbeddedMission('wonder');
+const { entry: cosmicEntry, frame: cosmicFrame, open: openCosmic, close: closeCosmic } = createEmbeddedMission('cosmic');
 
 function openMissionRecord(facilityId) {
-  navigation.replace({ screen: 'map' });
+  if (facilityId === 'wonder' && missionPreview?.valid && missionPreview.facility === 'wonder' && missionPreview.phase === 'completed') {
+    map.queueCosmicLighting();
+  }
+  navigation.replace({ screen: 'map', deferLighting: true });
   navigation.push({ screen: 'map', overlay: 'explorer-archive-overlay', archiveTab: 'passport', archiveStamp: facilityId });
 }
 
@@ -143,6 +147,24 @@ function exitEmbeddedMission(destination) {
 }
 window.addEventListener('message', (event) => {
   if (event.origin !== window.location.origin) return;
+  if (event.source === cosmicFrame.contentWindow && cosmicEntry.open) {
+    const progress = readProgress(currentExplorer);
+    if (event.data?.type === 'novaland:cosmic-ready') {
+      cosmicFrame.contentWindow.postMessage({ type: 'novaland:cosmic-restore', checkpoint: progress.missions.cosmic?.checkpoint }, window.location.origin);
+    }
+    if (event.data?.type === 'novaland:cosmic-state' && progress.missions.cosmic.phase !== 'completed') {
+      updateMissionProgress(progress, 'cosmic', { phase: event.data.complete ? 'testing' : 'playing', checkpoint: event.data.checkpoint });
+      controlRoom.refreshState();
+    }
+    if (event.data?.type === 'novaland:cosmic-finish') {
+      const finished = finishCosmicVoyage(progress);
+      if (finished.missions.cosmic.phase === 'completed') openMissionRecord('cosmic');
+    }
+    if (event.data?.type === 'novaland:cosmic-exit') {
+      exitEmbeddedMission(event.data.destination);
+    }
+    return;
+  }
   if (event.source === wonderFrame.contentWindow && wonderEntry.open) {
     const progress = readProgress(currentExplorer);
     if (event.data?.type === 'novaland:wonder-ready') {
@@ -303,6 +325,7 @@ function applyNavigationRoute(route, { previousRoute, source } = {}) {
   if (!route.lunaPlay) closeLuna();
   if (!route.sparkPlay) closeSpark();
   if (!route.wonderPlay) closeWonder();
+  if (!route.cosmicPlay) closeCosmic();
   mobileMap.reset();
   if (mission.isOpen()) {
     mission.close();
@@ -329,7 +352,7 @@ function applyNavigationRoute(route, { previousRoute, source } = {}) {
     }
   } else {
     if (previousRoute?.screen !== 'map') {
-      showScreen('map');
+      showScreen('map', { deferLighting: Boolean(route.overlay || (source === 'replace' && route.deferLighting)) });
     }
     if (route.panel) {
       mobileMap.open(route.panel);
@@ -340,6 +363,7 @@ function applyNavigationRoute(route, { previousRoute, source } = {}) {
     }
   }
 
+  if (route.screen === 'map' && !route.overlay && !(source === 'replace' && route.deferLighting)) map.revealCosmicLighting();
   if (route.overlay) {
     if (route.overlay === 'settings-overlay') {
       settings.setScope(route.settingsScope);
@@ -357,6 +381,9 @@ function applyNavigationRoute(route, { previousRoute, source } = {}) {
   }
   if (route.screen === 'control-room' && route.facilityId === 'wonder' && route.wonderPlay && readProgress(currentExplorer).facilities.wonder.status !== 'locked') {
     openWonder(route.previewPhase);
+  }
+  if (route.screen === 'control-room' && route.facilityId === 'cosmic' && route.cosmicPlay) {
+    openCosmic(route.previewPhase);
   }
 }
 
@@ -381,6 +408,14 @@ async function handleDocumentClick(event) {
   }
   if (missionOpenButton && controlFacility?.id === 'wonder' && readProgress(currentExplorer).facilities.wonder.status === 'available') {
     navigation.push({ screen: 'control-room', facilityId: 'wonder', wonderPlay: true });
+    return;
+  }
+  if (missionOpenButton && controlFacility?.id === 'cosmic') {
+    if (readProgress(currentExplorer).missions.cosmic.phase === 'completed') {
+      openMissionRecord('cosmic');
+      return;
+    }
+    navigation.push({ screen: 'control-room', facilityId: 'cosmic', cosmicPlay: true });
     return;
   }
 
@@ -534,7 +569,7 @@ if (shouldPreviewMission) {
     controlRoom.show(facility);
     navigation?.push({ screen: 'control-room', facilityId: facility.id }, { applyRoute: false });
     if (!['control-room', 'control-room-completed'].includes(missionPreview.phase)) {
-      if (['luna', 'spark', 'wonder'].includes(facility.id)) {
+      if (['luna', 'spark', 'wonder', 'cosmic'].includes(facility.id)) {
         navigation.push({ screen: 'control-room', facilityId: facility.id, [`${facility.id}Play`]: true, previewPhase: missionPreview.phase });
       } else {
         window.setTimeout(() => mission.open(facility, controlRoom.getFocusTarget(), { previewPhase: missionPreview.phase }), 120);
@@ -550,7 +585,7 @@ document.addEventListener('keydown', handleKeydown);
 document.addEventListener('fullscreenchange', settings.syncFullscreenToggle);
 window.addEventListener('novaland:languagechange', handleLanguageChange);
 window.addEventListener('storage', (event) => {
-  if (event.key === 'novaLandLanguage' && (lunaEntry.open || sparkEntry.open || wonderEntry.open)) {
+  if (event.key === 'novaLandLanguage' && (lunaEntry.open || sparkEntry.open || wonderEntry.open || cosmicEntry.open)) {
     initializeLanguage();
     handleLanguageChange();
   }
