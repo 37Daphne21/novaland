@@ -88,7 +88,7 @@ test('completion counts 0..4, sequential unlock, one stamp/coupon and no duplica
   facilities.forEach((facility, index) => {
     assert.equal(api.getRestorationState(progress).completed, index);
     progress = api.recordFacilityCompletion(progress, facility);
-    assert.equal(progress.stamps.length, index + 1); assert.equal(progress.coupons.length, index + 1);
+    assert.equal(progress.stamps.length, index + 1); assert.equal(progress.coupons.length, index + 1 + Number(index === facilities.length - 1));
     assert.equal(progress.missions[facility.id].phase, 'completed');
     const logs = progress.logs.length;
     progress = api.recordFacilityCompletion(progress, facility); assert.equal(progress.logs.length, logs);
@@ -135,10 +135,15 @@ test('COSMIC boarding preview restores all four facility signals without writing
   assert.equal(api.window.localStorage.getItem('novaLandProgress'), saved);
 });
 
-test('COSMIC unlocks its final record only after crossing and preserves the issue date', () => {
+test('COSMIC unlocks its pass at four restorations and certifies only after crossing', () => {
   const api = progressFixture();
   let progress = api.createProgress(api.explorer);
-  for (const facility of facilities) progress = api.recordFacilityCompletion(progress, facility);
+  for (const facility of facilities.slice(0, -1)) progress = api.recordFacilityCompletion(progress, facility);
+  assert.equal(progress.coupons.length, 3);
+  progress = api.recordFacilityCompletion(progress, facilities.at(-1));
+  const pass = progress.coupons.find(({ facilityId }) => facilityId === 'cosmic');
+  assert.equal(pass.earnedAt, progress.facilities.wonder.completedAt);
+  assert.equal(progress.coupons.length, 5);
   assert.equal(api.finishCosmicVoyage(progress).missions.cosmic.phase, 'idle');
   progress = api.updateMissionProgress(progress, 'cosmic', {
     phase: 'testing',
@@ -149,6 +154,9 @@ test('COSMIC unlocks its final record only after crossing and preserves the issu
   const restored = api.readProgress(api.explorer);
   assert.equal(restored.missions.cosmic.checkpoint.finishedAt, finished.missions.cosmic.checkpoint.finishedAt);
   assert.equal(api.finishCosmicVoyage(restored), restored);
+  const passes = restored.coupons.filter(({ facilityId }) => facilityId === 'cosmic');
+  assert.equal(passes.length, 1);
+  assert.equal(passes[0].earnedAt, pass.earnedAt);
   assert.equal(api.getRestorationState(restored).completed, 4);
 });
 
@@ -175,24 +183,33 @@ test('Passport renders the Luna restoration date and reward beside the coaster r
   const fields = new Map();
   const passport = node();
   const portrait = node();
+  const couponFields = ['coaster', 'luna', 'wonder', 'cosmic'].map((id) => {
+    const field = node();
+    field.dataset.passportCoupon = id;
+    field.querySelector = () => null;
+    return field;
+  });
   const root = {
     classList: passport.classList,
     matches: selector => selector === '[data-passport]',
     querySelector: selector => selector === '[data-passport]' ? passport : null,
     querySelectorAll(selector) {
       if (selector === '[data-passport-portrait]') return [portrait];
+      if (selector === '[data-passport-coupon]') return couponFields;
       if (!fields.has(selector)) fields.set(selector, [node()]);
       return fields.get(selector);
     }
   };
   const progress = {
-    coupons: [{ facilityId: 'coaster' }, { facilityId: 'luna' }],
+    coupons: ['coaster', 'luna', 'wonder', 'cosmic'].map((facilityId) => ({ facilityId, earnedAt: '2026-09-18T12:00:00Z' })),
     stamps: [
       { facilityId: 'coaster', earnedAt: '2026-09-17T12:00:00Z' },
       { facilityId: 'luna', earnedAt: '2026-09-18T12:00:00Z' }
     ]
   };
   const { renderPassportData } = load('passport.js', ['renderPassportData'], {
+    facilities,
+    createCouponLink: (coupons, id) => '/coupon.html#selected=' + id,
     getExplorerProfile: () => ({ image: 'explorer.webp', alt: 'Explorer' }),
     getRestorationState: () => ({ completed: 2, total: 4, stamps: progress.stamps }),
     readProgress: () => progress,
@@ -200,7 +217,11 @@ test('Passport renders the Luna restoration date and reward beside the coaster r
   });
   renderPassportData(root, { name: 'TEST', id: 'NL-TEST', issueDate: '2026.09.16', gender: 'female' });
   assert.equal(fields.get('[data-passport-luna-date]')[0].textContent, '2026.09.18');
-  assert.equal(fields.get('[data-passport-luna-coupon]')[0].textContent, 'passport.couponPending');
+  assert.equal(couponFields[2].href, '/coupon.html#selected=wonder');
+  assert.equal(couponFields[3].href, '/coupon.html#selected=cosmic');
+  progress.coupons.pop();
+  renderPassportData(root, { name: 'TEST', id: 'NL-TEST', issueDate: '2026.09.16', gender: 'female' });
+  assert.equal(couponFields[3].hidden, true);
   assert.equal(fields.get('[data-passport-coaster-date]')[0].textContent, '2026.09.17');
 });
 
@@ -497,4 +518,22 @@ test('GitHub Pages previews are isolated while other projects remain excluded', 
     assert.equal(api.window.localStorage.getItem('novaLandProgress'), 'existing-user-data');
   }
   assert.equal(isPreviewLocation({ hostname: '37daphne21.github.io', protocol: 'https:', pathname: '/another/' }), false);
+});
+
+test('coupon handoff restores the selected reward and other earned coupons without explorer data', () => {
+  const api = load('coupon.js', ['createCouponLink', 'readCouponLink'], {
+    facilities,
+    cosmicVoyage: { id: 'cosmic', name: 'COSMIC VOYAGE' },
+    URL,
+    URLSearchParams
+  });
+  const earnedAt = '2026-12-12T04:00:00Z';
+  const link = new URL(api.createCouponLink([
+    { facilityId: 'wonder', earnedAt }, { facilityId: 'cosmic', earnedAt }
+  ], 'cosmic', 'https://example.com/novaland/index.html?mission-preview=completed'));
+  assert.equal(link.pathname, '/novaland/coupon.html');
+  assert.equal(link.search, '');
+  const wallet = api.readCouponLink(link.hash + '&spark=2026-02-30&name=PRIVATE');
+  assert.equal(wallet.selected.id, 'cosmic');
+  assert.equal(wallet.coupons.map(({ id }) => id).join(','), 'wonder,cosmic');
 });

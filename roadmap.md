@@ -437,6 +437,8 @@ SPARK ENERGY TOWER의 4단계 Core 게임은 공통 Checkpoint에 위치·회전
 - [ ] 봉인 해제와 Gate 개방
 - [ ] 네 시설 에너지 연결
 - [ ] Pearl White와 Aurora 연출
+- [x] 시설 4종과 코스믹 개방 보상의 여권 기록 및 기념 쿠폰 휴대폰 열기
+- [ ] 현장 쿠폰 발급, QR·일련번호 검증 및 중복 사용 방지
 - [ ] Explorer Passport 최종 상태
 - [ ] Explorer Certification
 - [ ] EVE 최종 Message

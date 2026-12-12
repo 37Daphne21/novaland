@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>EXPLORER PASSPORT · NOVA LAND</title>
+  <link rel="stylesheet" href="./assets/css/reset.css">
+  <link rel="stylesheet" href="./assets/css/common.css">
+  <link rel="stylesheet" href="./assets/css/coupon.css">
+</head>
+<body class="coupon-page">
+  <main class="coupon-page__content">
+    <header><p>NOVA LAND</p><h1>EXPLORER PASSPORT</h1></header>
+    <p data-coupon-empty data-i18n="passport.couponUnavailable" hidden>열 수 있는 쿠폰이 없어요. 여권에서 쿠폰을 다시 열어 주세요.</p>
+    <section data-coupon-wallet hidden aria-label="Passport">
+      <nav class="coupon-page__tabs" data-coupon-tabs aria-label="Coupons"></nav>
+      <article class="coupon-ticket" aria-labelledby="coupon-facility">
+        <p data-coupon-title></p>
+        <h2 id="coupon-facility" data-coupon-facility></h2>
+        <time data-coupon-date></time>
+        <p class="coupon-ticket__notice" data-i18n="passport.couponFileNote">발급 예시 · 현장 사용 불가</p>
+      </article>
+      <section class="coupon-page__handoff" aria-labelledby="coupon-handoff-title">
+        <h2 id="coupon-handoff-title" data-i18n="passport.openOnPhone">휴대폰에서 열기</h2>
+        <button class="ui-button ui-button--primary" type="button" data-coupon-copy data-i18n="passport.copyCouponLink">휴대폰으로 보낼 링크 복사</button>
+        <input data-coupon-link aria-labelledby="coupon-handoff-title" type="url" readonly hidden>
+        <p data-coupon-status role="status"></p>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="./assets/js/coupon-page.js"></script>
+</body>
+</html>

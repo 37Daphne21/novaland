@@ -1,5 +1,6 @@
 import { getExplorerProfile } from './data.js';
 import { t } from './locales.js';
+import { createCouponLink } from './coupon.js';
 import { getRestorationState, readProgress } from './progress.js';
 
 function setText(root, selector, value) {
@@ -16,14 +17,21 @@ export function renderPassportData(root, explorer) {
   const profile = getExplorerProfile(explorer.gender);
   const progress = readProgress(explorer);
   const restoration = getRestorationState(progress);
-  const coasterCoupon = progress.coupons.find((item) => item.facilityId === 'coaster');
-  const lunaCoupon = progress.coupons.find((item) => item.facilityId === 'luna');
-  const sparkCoupon = progress.coupons.find((item) => item.facilityId === 'spark');
   const passport = root.matches?.('[data-passport]') ? root : root.querySelector('[data-passport]');
   passport?.classList.toggle('is-restored', restoration.completed > 0);
-  setText(root, '[data-passport-coaster-coupon]', coasterCoupon ? t('passport.couponPending') : '—');
-  setText(root, '[data-passport-luna-coupon]', lunaCoupon ? t('passport.couponPending') : '—');
-  setText(root, '[data-passport-spark-coupon]', sparkCoupon ? t('passport.couponPending') : '—');
+  root.querySelectorAll('[data-passport-coupon]').forEach((element) => {
+    const coupon = progress.coupons.find(({ facilityId }) => facilityId === element.dataset.passportCoupon);
+    element.hidden = !coupon;
+    if (!coupon) {
+      element.removeAttribute('href');
+      return;
+    }
+    const label = t('passport.openCoupon');
+    const caption = element.querySelector('span');
+    if (caption) caption.textContent = label;
+    element.setAttribute('aria-haspopup', 'dialog');
+    element.href = createCouponLink(progress.coupons, coupon.facilityId);
+  });
   const coasterStamp = restoration.stamps.find((stamp) => stamp.facilityId === 'coaster');
   const lunaStamp = restoration.stamps.find((stamp) => stamp.facilityId === 'luna');
   const wonderStamp = restoration.stamps.find((stamp) => stamp.facilityId === 'wonder');

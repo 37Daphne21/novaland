@@ -1,0 +1,80 @@
+.coupon-page {
+  min-height: 100dvh;
+  padding: clamp(1rem, 5vw, 3rem);
+  background: radial-gradient(ellipse at top, #192945, #080f1c 68%);
+  color: #eaf1ff;
+}
+
+.coupon-page__content {
+  width: min(100%, 40rem);
+  margin-inline: auto;
+}
+
+.coupon-page__content header p {
+  color: #9de6f6;
+  letter-spacing: .15em;
+}
+
+.coupon-page__content h1 {
+  margin-block: .4rem 1.5rem;
+  font-size: clamp(1.35rem, 5vw, 2.25rem);
+}
+
+.coupon-page__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+
+.coupon-page__tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .4rem .75rem;
+  border: 1px solid #647591;
+  border-radius: .5rem;
+  color: #eaf1ff;
+}
+
+.coupon-page__tabs a[aria-current] {
+  border-color: #9de6f6;
+  background: #203c50;
+  text-decoration: underline;
+}
+
+.coupon-ticket {
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid #fff4d7;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #fff5dd, #dfd0af);
+  color: #192545;
+}
+
+.coupon-ticket h2 {
+  margin-block: .5rem 1rem;
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.coupon-ticket__notice {
+  margin-top: 1.25rem;
+  padding-top: .85rem;
+  border-top: 1px dashed #776c59;
+  color: #514d49;
+}
+
+.coupon-page__handoff {
+  display: grid;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+
+.coupon-page__handoff input {
+  width: 100%;
+  padding: .65rem;
+}
+
+.coupon-page__handoff p {
+  color: #b9cce3;
+}

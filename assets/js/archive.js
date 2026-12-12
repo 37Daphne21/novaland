@@ -1,3 +1,4 @@
+import { bindPassportCoupon } from './passport-coupon.js';
 import { t } from './locales.js';
 import { renderPassportData } from './passport.js';
 import { getProgressLogs, readProgress } from './progress.js';
@@ -19,6 +20,8 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
   let facilityRecord = '';
   let pageTurn = null;
   let pageHintShown = false;
+
+  bindPassportCoupon(root);
 
   function getFacilityRecordIds() {
     if (!explorer) {
@@ -105,6 +108,9 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
     const recordIndex = facilityRecords.indexOf(facilityRecord);
     const pairStart = mobilePassport.matches ? recordIndex : Math.floor(recordIndex / 2) * 2;
     const isCosmic = facilityRecord === 'cosmic' && showFacilityRecord;
+    const cosmicProgress = isCosmic ? readProgress(explorer) : null;
+    const cosmicCoupon = cosmicProgress?.coupons.find(({ facilityId }) => facilityId === 'cosmic');
+    const hasCertification = cosmicProgress?.missions.cosmic.phase === 'completed';
     const recordPair = isCosmic ? ['cosmic', 'cosmic'] : showFacilityRecord ? [facilityRecords[pairStart] ?? '', mobilePassport.matches ? '' : facilityRecords[pairStart + 1] ?? ''] : ['', ''];
     identityPage?.classList.toggle('is-record-page', showFacilityRecord);
     records.forEach((record) => {
@@ -120,11 +126,13 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
     }
     if (profileLabel) {
       const facilityNumber = recordPair[1] ? String(facilityRecords.indexOf(recordPair[1]) + 1).padStart(2, '0') : '';
-      profileLabel.textContent = isCosmic ? 'EXPLORER CERTIFICATION' : recordPair[1] ? `FACILITY RESTORATION ${facilityNumber}` : 'EXPLORER IDENTITY';
+      profileLabel.textContent = isCosmic ? (hasCertification ? 'EXPLORER CERTIFICATION' : '') : recordPair[1] ? `FACILITY RESTORATION ${facilityNumber}` : 'EXPLORER IDENTITY';
     }
     if (isCosmic) {
-      const date = readProgress(explorer).missions.cosmic.checkpoint.finishedAt;
-      passport.querySelector('[data-cosmic-issued]').textContent = date.slice(0, 10).replaceAll('-', '.');
+      passport.querySelector('[data-cosmic-issued]').textContent = cosmicCoupon?.earnedAt.slice(0, 10).replaceAll('-', '.') ?? '—';
+      passport.querySelectorAll('[data-cosmic-certification]').forEach((record) => {
+        record.hidden = !hasCertification;
+      });
       passport.querySelectorAll('[data-cosmic-explorer]').forEach((name) => { name.textContent = explorer.name; });
     }
     const pageIndex = Math.max(0, pages.indexOf(facilityRecord));
@@ -142,7 +150,7 @@ export function createArchiveController({ onTabChange, showToast } = {}) {
 
   function getPassportPages() {
     const facilityRecords = getFacilityRecordIds();
-    const cosmicRecord = explorer && readProgress(explorer).missions.cosmic?.checkpoint?.finishedAt ? ['cosmic'] : [];
+    const cosmicRecord = explorer && readProgress(explorer).coupons.some(({ facilityId }) => facilityId === 'cosmic') ? ['cosmic'] : [];
     if (mobilePassport.matches) {
       return ['', 'identity', ...facilityRecords, ...cosmicRecord];
     }

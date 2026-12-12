@@ -135,9 +135,14 @@ function normalizeProgress(value, explorer) {
 
   progress.coupons = facilityIds.filter((id) => progress.facilities[id].status === 'completed').map((facilityId) => ({
     facilityId,
-    status: 'pending',
+    status: 'issued',
     earnedAt: progress.facilities[facilityId].completedAt || progress.stamps.find((stamp) => stamp.facilityId === facilityId)?.earnedAt || progress.updatedAt
   }));
+
+  if (progress.coupons.length === facilityIds.length) {
+    const openedAt = progress.coupons.map(({ earnedAt }) => earnedAt).sort().at(-1);
+    progress.coupons.push({ facilityId: 'cosmic', status: 'issued', earnedAt: openedAt });
+  }
 
   return progress;
 }
@@ -182,7 +187,7 @@ function createRestoredPreview(progress) {
     restored.missions[facilityId] = { phase: 'completed', checkpoint: null, attempts: 1, updatedAt: restoredAt };
   });
   restored.stamps = facilityIds.map((facilityId) => ({ id: `${facilityId}-restored`, facilityId, earnedAt: restoredAt }));
-  restored.coupons = facilityIds.map((facilityId) => ({ facilityId, status: 'pending', earnedAt: restoredAt }));
+  restored.coupons = [...facilityIds, 'cosmic'].map((facilityId) => ({ facilityId, status: 'issued', earnedAt: restoredAt }));
   if (!restored.logs.some((log) => log.messageKey === 'map.restoredLog')) {
     restored.logs.unshift(createLog('map.restoredLog', restoredAt));
   }
