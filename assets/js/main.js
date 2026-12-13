@@ -1,4 +1,4 @@
-import { createArchiveController } from './archive.js';
+import { createArchiveController } from './archive.js?v=coupon-qr';
 import { createCoasterRepair } from './coaster-repair.js';
 import { createControlRoomController } from './control-room.js';
 import { createEveController } from './eve.js';

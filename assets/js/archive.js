@@ -1,4 +1,4 @@
-import { bindPassportCoupon } from './passport-coupon.js';
+import { bindPassportCoupon } from './passport-coupon.js?v=coupon-qr';
 import { t } from './locales.js';
 import { renderPassportData } from './passport.js';
 import { getProgressLogs, readProgress } from './progress.js';
