@@ -1,17 +1,17 @@
 import { initializeLanguage, t } from './locales.js';
-import { createSparkRide } from './cosmic-ride.js';
 
 const stage = document.querySelector('[data-cosmic-stage]');
 const caption = document.querySelector('[data-cosmic-caption]');
 const result = document.querySelector('[data-cosmic-result]');
 const skip = document.querySelector('[data-cosmic-skip]');
 const finish = document.querySelector('[data-cosmic-finish]');
+const ride = document.querySelector('[data-cosmic-ride]');
+const replay = document.querySelector('[data-cosmic-replay]');
 const params = new URLSearchParams(window.location.search);
 const embedded = params.get('embedded') === '1';
 const isRidePreview = params.get('mission-preview') === 'spark-ride';
 const timers = [];
 let started = false;
-let stopRide;
 
 function post(type) {
   if (embedded) window.parent.postMessage({ type }, window.location.origin);
@@ -24,7 +24,8 @@ function showScene(scene) {
 
 function showEnding() {
   if (stage.dataset.scene === 'ending') return;
-  stopRide?.();
+  ride.pause();
+  ride.hidden = true;
   timers.forEach((timer) => window.clearTimeout(timer));
   showScene('ending');
   skip.hidden = true;
@@ -33,28 +34,47 @@ function showEnding() {
   post('novaland:cosmic-arrived');
 }
 
+function finishRide() {
+  if (stage.dataset.scene !== 'ride') return;
+  if (isRidePreview) {
+    replay.hidden = false;
+    return;
+  }
+  ride.hidden = true;
+  showScene('departure');
+  timers.push(window.setTimeout(() => showScene('earth'), 6500));
+  timers.push(window.setTimeout(showEnding, 13000));
+}
+
+function playRide() {
+  stage.dataset.scene = 'ride';
+  replay.hidden = true;
+  ride.hidden = false;
+  if (ride.ended) ride.currentTime = 0;
+  ride.play().catch(finishRide);
+}
+
 function begin() {
   if (started) return;
   started = true;
   if (isRidePreview) {
-    stage.dataset.scene = 'ride';
     skip.hidden = true;
-    createSparkRide(stage, caption);
+    playRide();
     return;
   }
   if (params.get('mission-preview') === 'completed') {
     showEnding();
     return;
   }
-  stage.dataset.scene = 'ride';
-  stopRide = createSparkRide(stage, caption, () => {
-    stopRide?.();
-    showScene('departure');
-    timers.push(window.setTimeout(() => showScene('earth'), 6500));
-    timers.push(window.setTimeout(showEnding, 13000));
-  });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    showEnding();
+    return;
+  }
+  playRide();
 }
 
+ride.addEventListener('ended', finishRide);
+replay.addEventListener('click', playRide);
 skip.addEventListener('click', showEnding);
 finish.addEventListener('click', () => post('novaland:cosmic-finish'));
 

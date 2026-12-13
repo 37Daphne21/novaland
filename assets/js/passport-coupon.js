@@ -22,6 +22,7 @@ export function bindPassportCoupon(archive) {
   const feedback = dialog.querySelector('[data-coupon-feedback]');
   const shareUrl = dialog.querySelector('[data-coupon-share-url]');
   let opener;
+  let copyRequest = 0;
 
   function drawBarcode(value) {
     const bars = document.createDocumentFragment();
@@ -45,14 +46,25 @@ export function bindPassportCoupon(archive) {
   }
 
   async function copy(input, messageKey) {
+    const request = ++copyRequest;
+    let timeout;
+    feedback.textContent = t('passport.copyPending');
     try {
-      await navigator.clipboard.writeText(input.value);
-      feedback.textContent = t(messageKey);
+      await Promise.race([
+        navigator.clipboard.writeText(input.value),
+        new Promise((_, reject) => {
+          timeout = window.setTimeout(reject, 2000);
+        })
+      ]);
+      if (request === copyRequest && dialog.open) feedback.textContent = t(messageKey);
     } catch {
+      if (request !== copyRequest || !dialog.open) return;
       input.hidden = false;
       input.focus();
       input.select();
       feedback.textContent = t('passport.copySelected');
+    } finally {
+      window.clearTimeout(timeout);
     }
   }
 
@@ -69,13 +81,14 @@ export function bindPassportCoupon(archive) {
     dialog.dataset.facility = selected.id;
     facility.textContent = selected.name;
     couponType.textContent = t(isCosmic ? 'passport.boardingPassTitle' : 'passport.couponTitle');
-    stamp.hidden = isCosmic;
-    if (!isCosmic) stamp.src = './assets/images/common/stamp-' + selected.id + '-restored.svg';
+    stamp.src = './assets/images/common/stamp-' + (isCosmic ? 'cosmic-boarding' : selected.id + '-restored') + '.svg';
+    stamp.hidden = false;
     code.value = 'NOVA-' + selected.date.replaceAll('-', '') + '-' + (facilityOrder.indexOf(selected.id) + 1);
     drawBarcode(code.value);
     shareUrl.value = url.href;
     shareUrl.hidden = true;
     feedback.textContent = '';
+    copyRequest++;
     dialog.showModal();
   });
 
@@ -85,6 +98,7 @@ export function bindPassportCoupon(archive) {
   dialog.addEventListener('close', () => opener?.focus());
   dialog.querySelector('[data-coupon-copy]').addEventListener('click', () => copy(code, 'passport.couponCodeCopied'));
   dialog.querySelector('[data-coupon-share]').addEventListener('click', async () => {
+    copyRequest++;
     const url = new URL(shareUrl.value);
     if (url.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(url.hostname)) {
       feedback.textContent = t('passport.couponLocalLink');

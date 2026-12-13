@@ -15,12 +15,17 @@
     <img class="cosmic-voyage__art cosmic-voyage__art--gate" src="./assets/images/cosmic/voyage-gate.png" alt="">
     <img class="cosmic-voyage__art cosmic-voyage__art--earth" src="./assets/images/cosmic/voyage-earth.png" alt="">
     <header class="cosmic-voyage__header"><h1 id="cosmic-title">COSMIC VOYAGE</h1><button class="ui-button ui-button--secondary" type="button" data-cosmic-skip data-i18n="cosmic.voyage.skip">연출 건너뛰기</button></header>
-    <canvas class="cosmic-voyage__ride" data-cosmic-ride aria-hidden="true" hidden></canvas>
+    <video class="cosmic-voyage__ride" data-cosmic-ride muted playsinline preload="none" aria-hidden="true" hidden>
+      <source src="./assets/images/cosmic/wonder-to-cosmic.mp4" type="video/mp4">
+    </video>
     <p class="cosmic-voyage__caption" data-cosmic-caption role="status"></p>
     <button class="ui-button ui-button--secondary cosmic-voyage__replay" type="button" data-cosmic-replay data-i18n="cosmic.voyage.replay" hidden>다시 보기</button>
     <section class="cosmic-voyage__ending" data-cosmic-result hidden aria-labelledby="cosmic-ending-title">
-      <h2 id="cosmic-ending-title" tabindex="-1" data-i18n="cosmic.voyage.earth">지구에서 응답이 도착했어요</h2>
-      <p data-i18n="cosmic.ending"></p>
+      <h2 id="cosmic-ending-title" tabindex="-1" data-i18n="cosmic.voyage.complete">지구와 다시 연결됐어요</h2>
+      <div class="cosmic-voyage__eve">
+        <img src="./assets/images/common/eve.webp" alt="">
+        <div><b>EVE</b><p data-i18n="cosmic.ending">탐험가님, 복구한 네 시설의 빛이 관문을 열었어요. 방금 지구에서 우리 신호에 응답했어요. 이 여정을 함께해 줘서 고마워요.</p></div>
+      </div>
       <button class="ui-button ui-button--primary" type="button" data-cosmic-finish data-i18n="cosmic.voyage.record">최종 여권 보기</button>
     </section>
   </main>

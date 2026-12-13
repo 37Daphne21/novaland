@@ -1828,11 +1828,8 @@
 }
 
 .passport-coupon__feedback {
+  min-height: 1.2em;
   font-size: .75rem;
-}
-
-.passport-coupon__feedback:empty {
-  display: none;
 }
 
 .passport__facility-record dl {

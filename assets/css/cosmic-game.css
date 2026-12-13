@@ -75,6 +75,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 .cosmic-voyage__replay {
@@ -104,8 +105,7 @@
   font-size: clamp(1rem, 3vw, 1.75rem);
 }
 
-.cosmic-voyage__caption,
-.cosmic-voyage__ending {
+.cosmic-voyage__caption {
   width: min(42rem, 100%);
   margin: 0 auto;
   padding: 1rem clamp(1rem, 5vw, 2rem) max(1.5rem, env(safe-area-inset-bottom));
@@ -119,20 +119,58 @@
 
 .cosmic-voyage__ending {
   grid-area: 1 / 1;
+  width: min(38rem, calc(100% - 2rem));
+  margin: clamp(4.5rem, 12vh, 8rem) auto max(clamp(1rem, 4vh, 2.5rem), env(safe-area-inset-bottom));
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid rgba(158, 214, 248, .32);
+  border-radius: .875rem;
+  background: linear-gradient(150deg, rgba(16, 34, 59, .94), rgba(6, 13, 29, .96));
+  text-align: center;
 }
 
 .cosmic-voyage__ending h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .cosmic-voyage__ending h2:focus {
   outline: none;
 }
 
-.cosmic-voyage__ending p {
-  margin: .55rem 0 1rem;
-  line-height: 1.6;
+.cosmic-voyage__eve {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .75rem;
+  margin: 1rem 0 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(158, 214, 248, .2);
+  text-align: start;
+}
+
+.cosmic-voyage__eve img {
+  width: clamp(2.5rem, 8vw, 3.25rem);
+}
+
+.cosmic-voyage__eve b {
+  color: #9ed6f8;
+  font-size: .875rem;
+}
+
+.cosmic-voyage__eve p {
+  margin: .2rem 0 0;
+  color: #c6d5e6;
+  font-size: clamp(.875rem, 2.5vw, 1rem);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.cosmic-voyage__ending .ui-button {
+  min-width: 10rem;
+  min-height: 2.75rem;
+  font-size: .9375rem;
 }
 
 @media (max-width: 48rem) {
@@ -142,6 +180,10 @@
 
   .cosmic-voyage__art--earth {
     object-position: 63% center;
+  }
+
+  .cosmic-voyage__ending .ui-button {
+    width: 100%;
   }
 }
 

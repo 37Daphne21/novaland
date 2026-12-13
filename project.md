@@ -488,7 +488,7 @@ Explorer Passport는 단순 프로필 카드가 아니라 노바랜드 안에서
 
 시설을 복구할 때마다 해당 시설 Stamp와 완료 기록, 쿠폰을 여권에 추가한다. 복구 시 쿠폰을 한 번 발급하고 기존 복구 기록에도 소급 적용한다. Passport의 시설 기록에서 현재 펼침 위에 쿠폰 상세를 열어 바코드와 코드 복사를 제공하고 공유하기로 보유한 기념 쿠폰 링크를 전달한다. 테스트 바코드는 운영용 코드와 구분한다. 링크는 현재 획득 목록을 담으며 현장 사용 권한을 부여하지 않는다. 쿠폰 상세에는 현장 사용 불가 안내를 표시한다. 현장용 쿠폰의 QR과 일련번호는 운영처의 발급 및 사용 검증이 연결된 뒤 제공한다.
 
-시설 복구마다 쿠폰을 한 장씩 기록한다. COSMIC VOYAGE 개방 시 다섯 번째 쿠폰인 최종 탑승권을 여권에서 즉시 확인하고 휴대폰으로 이어볼 수 있게 한다. Explorer Certification은 여정 완료 후 공개한다.
+시설 복구마다 쿠폰을 한 장씩 기록한다. COSMIC VOYAGE 개방 시 다섯 번째 쿠폰인 최종 탑승권을 여권에 기록한다. 개방 순간에는 해당 쿠폰 Popup을 자동으로 열지 않는다. 탐험가는 MAP에서 COSMIC VOYAGE에 탑승하고, 여정이 끝나면 엔딩 화면의 최종 여권 보기 Button을 눌러 최종 여권에서 쿠폰을 확인한다. Explorer Certification은 여정 완료 후 공개한다.
 
 Archive의 PC Passport 시설 기록은 한 장의 왼쪽·오른쪽 권면을 순서대로 함께 사용한다. 시설 기록 두 개가 차면 다음 양면으로 넘기며, 완료 상태는 `✓ RESTORED`로 표시한다. 모바일은 한 권면씩 순서대로 보여준다.
 
@@ -686,7 +686,7 @@ Mobile에서는 가독성을 위해 한 페이지씩 보여주며 같은 페이�
 * WONDER 완료: 같은 펼침의 WONDER 영역 강조
 * 네 시설 완료: COSMIC VOYAGE 페이지 자동 표시
 * COSMIC VOYAGE 개방: 최종 탑승권 기록
-* COSMIC VOYAGE 완료: Explorer Certification 공개
+* COSMIC VOYAGE 완료: 엔딩 화면에 최종 여권 보기 Button을 표시한다. 사용자가 누르면 코스믹 펼침을 열어 Explorer Certification과 최종 쿠폰을 확인할 수 있다.
 
 사용자가 일반적으로 Passport를 열 때의 MAP 진입 위치와 구체적인 Trigger UI는 현재 구현된 MAP 구조를 기준으로 별도 확정한다. 최초 발급 Intro에서는 Passport 기록 완료 후 `WORLD MAP CONNECTION` Route Dock을 통해서만 MAP으로 진입한다.
 
@@ -1206,9 +1206,9 @@ Control Room, Guide, Countdown, Play, Pause, Fail과 Complete는 공통 Mission 
 - 컬러: Pearl White 중심광과 네 시설의 Aurora
 - 결과: Explorer Certification, Passport 최종 상태와 Ending 연결
 
-원더 복구 후 MAP에서 코스믹 관문이 점등되고 탑승이 해금된다. 노바랜드와 지구를 잇는 통로는 탑승 후 영상에서 완성된다. 탐험가는 복구한 코스터에 타고 출발한다. 루나의 빛이 레일을 비추고, 스파크의 전력이 열차를 가속하며, 원더의 퍼레이드 조명이 마지막 공명으로 합류한다. 관문 앞에서 네 시설의 색이 진주빛으로 합쳐지고, 열차가 열린 통로를 지나면 지구가 응답한다. EVE가 마지막 인사를 전하고 Explorer Certification을 한 번 발급한다. 최종 탑승권은 관문 개방 시 여권에 기록한다.
+원더 복구 후 MAP에서 코스믹 관문이 점등되고 탑승이 해금된다. 노바랜드와 지구를 잇는 통로는 탑승 후 영상에서 완성된다. 탐험가는 복구한 코스터에 타고 출발한다. 루나의 빛이 레일을 비추고, 스파크의 전력이 열차를 가속하며, 원더의 퍼레이드 조명이 마지막 공명으로 합류한다. 관문 앞에서 네 시설의 색이 진주빛으로 합쳐지고, 열차가 열린 통로를 지나는 순간 영상이 끝난다. EVE는 관문 장면 위에서 지구의 응답과 마지막 인사를 짧게 전한다. 엔딩 화면에 최종 여권 보기 Button을 표시한다. 탐험가가 직접 누르면 코스믹 펼침으로 이동해 개방 시 여권에 기록된 최종 탑승권과 여정 완료 시 처음 발급된 Explorer Certification을 함께 확인한다.
 
-영상은 같은 열차의 앞자리 시점을 유지하다가 네 공명이 관문을 완성하는 순간에 바깥 시점으로 전환한다. 첫 제작 컷은 스파크의 전력을 받아 원더 방향으로 가속하는 구간이다. 재탑승은 출발부터 재생하며, 건너뛰기는 EVE의 마지막 장면으로 이동한다. 마지막 장면에서 Passport 기록을 열 수 있다.
+영상은 같은 열차의 앞자리 시점을 유지하다가 네 공명이 관문을 완성하는 순간에 바깥 시점으로 전환한다. 첫 제작 컷은 스파크의 전력을 받아 원더 방향으로 가속하는 구간이다. 재탑승은 출발부터 재생하며, 건너뛰기는 여정의 마지막 안내로 이동한다. 엔딩의 마지막 화면은 EVE의 마지막 인사와 최종 여권 보기 Button을 보여준다. 사용자가 Button을 누를 때만 Passport의 코스믹 펼침을 연다. 쿠폰 상세는 해당 펼침에서 쿠폰 보기 Button을 누르면 열린다.
 
 ---
 
@@ -1273,8 +1273,8 @@ Control Room, Guide, Countdown, Play, Pause, Fail과 Complete는 공통 Mission 
 | wonder | rhythm | 위치 복구 후 첫 리듬 판 |
 | wonder | completed | 퍼레이드 완료 및 Passport 기록 |
 | wonder | control-room-completed | 복구 완료 관제실 |
-| cosmic | play | MAP 탑승 뒤 자동 항해와 지구 응답 |
-| cosmic | completed | EVE의 마지막 장면과 최종 여권 |
+| cosmic | play | MAP 탑승 뒤 자동 항해와 관문 통과 |
+| cosmic | completed | EVE의 마지막 인사와 최종 여권 보기 Button |
 
 SPARK의 `play`에는 `&stage=1`부터 `&stage=4`까지 붙여 해당 단계의 배치 화면에 진입한다. 생략하면 1단계다. `testing`은 4단계 충전 완료에서 시작하며 LAUNCH Button으로 발사 연출과 완료·Passport 기록까지 확인한다. 실패 화면은 시간 제한이 없는 SPARK에 없다.
 
