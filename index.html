@@ -381,6 +381,16 @@
           <button type="button" data-coupon-copy><svg class="ui-icon" aria-hidden="true"><use href="./assets/images/common/icon-sprite.svg#icon-copy"></use></svg><span data-i18n="passport.copyCouponCode">코드 복사</span></button>
         </div>
         <button class="passport-coupon__share" type="button" data-coupon-share><svg class="ui-icon" aria-hidden="true"><use href="./assets/images/common/icon-sprite.svg#icon-share"></use></svg><span data-i18n="passport.shareCoupon">공유하기</span></button>
+        <div class="passport-coupon__handoff" id="passport-coupon-handoff" hidden>
+          <img data-coupon-qr alt="" width="232" height="232">
+          <p data-i18n="passport.scanCouponQr">휴대폰 카메라로 QR을 스캔해 주세요.</p>
+          <button class="ui-button" type="button" data-coupon-copy-link data-i18n="passport.copyCouponLink">휴대폰으로 보낼 링크 복사</button>
+        </div>
+        <div class="passport-coupon__handoff" id="passport-coupon-handoff" hidden>
+          <img data-coupon-qr alt="" width="232" height="232">
+          <p data-i18n="passport.scanCouponQr">휴대폰 카메라로 QR을 스캔해 주세요.</p>
+          <button class="ui-button" type="button" data-coupon-copy-link data-i18n="passport.copyCouponLink">휴대폰으로 보낼 링크 복사</button>
+        </div>
         <input class="passport-coupon__share-url" type="url" aria-label="Share link" data-coupon-share-url readonly hidden>
         <p class="passport-coupon__feedback" data-coupon-feedback role="status"></p>
       </div>

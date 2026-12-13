@@ -1,14 +1,6 @@
-import { readCouponLink } from './coupon.js';
+import { drawCouponBarcode, getCouponCode, getCouponStamp, readCouponLink, writeCouponClipboard } from './coupon.js';
 import { t } from './locales.js';
-
-const code39 = {
-  '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn',
-  '4': 'nnnwwnnnw', '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw',
-  '8': 'wnnwnnwnn', '9': 'nnwwnnwnn',
-  A: 'wnnnnwnnw', N: 'wnwnnwnnn', O: 'nnwnnwnnw', V: 'wwnnnnnnw',
-  '-': 'nwnnnnwnw', '*': 'nwnnwnwnn'
-};
-const facilityOrder = ['coaster', 'luna', 'spark', 'wonder', 'cosmic'];
+import qrcode from './vendor/qrcode.mjs';
 
 export function bindPassportCoupon(archive) {
   const dialog = document.querySelector('#passport-coupon-dialog');
@@ -21,41 +13,38 @@ export function bindPassportCoupon(archive) {
   const code = dialog.querySelector('[data-coupon-code]');
   const feedback = dialog.querySelector('[data-coupon-feedback]');
   const shareUrl = dialog.querySelector('[data-coupon-share-url]');
+  const share = dialog.querySelector('[data-coupon-share]');
+  const shareLabel = share.querySelector('span');
+  const handoff = dialog.querySelector('#passport-coupon-handoff');
+  const qrImage = handoff.querySelector('[data-coupon-qr]');
+  const desktop = window.matchMedia('(hover: hover) and (pointer: fine)');
   let opener;
   let copyRequest = 0;
 
-  function drawBarcode(value) {
-    const bars = document.createDocumentFragment();
-    let position = 10;
-    for (const character of '*' + value + '*') {
-      [...code39[character]].forEach((width, index) => {
-        const units = width === 'w' ? 3 : 1;
-        if (index % 2 === 0) {
-          const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          bar.setAttribute('x', position);
-          bar.setAttribute('width', units);
-          bar.setAttribute('height', 42);
-          bars.append(bar);
-        }
-        position += units;
-      });
-      position += 1;
+  function setHandoffOpen(open) {
+    handoff.hidden = !open;
+    if (!open) qrImage.removeAttribute('src');
+    if (desktop.matches) share.setAttribute('aria-expanded', String(open));
+  }
+
+  function syncShareAction() {
+    const key = desktop.matches ? 'passport.openOnPhone' : 'passport.shareCoupon';
+    shareLabel.dataset.i18n = key;
+    shareLabel.textContent = t(key);
+    if (desktop.matches) {
+      share.setAttribute('aria-controls', handoff.id);
+    } else {
+      share.removeAttribute('aria-controls');
+      share.removeAttribute('aria-expanded');
     }
-    barcode.setAttribute('viewBox', '0 0 ' + (position + 10) + ' 42');
-    barcode.replaceChildren(bars);
+    setHandoffOpen(false);
   }
 
   async function copy(input, messageKey) {
     const request = ++copyRequest;
-    let timeout;
     feedback.textContent = t('passport.copyPending');
     try {
-      await Promise.race([
-        navigator.clipboard.writeText(input.value),
-        new Promise((_, reject) => {
-          timeout = window.setTimeout(reject, 2000);
-        })
-      ]);
+      await writeCouponClipboard(input.value);
       if (request === copyRequest && dialog.open) feedback.textContent = t(messageKey);
     } catch {
       if (request !== copyRequest || !dialog.open) return;
@@ -63,8 +52,6 @@ export function bindPassportCoupon(archive) {
       input.focus();
       input.select();
       feedback.textContent = t('passport.copySelected');
-    } finally {
-      window.clearTimeout(timeout);
     }
   }
 
@@ -81,12 +68,13 @@ export function bindPassportCoupon(archive) {
     dialog.dataset.facility = selected.id;
     facility.textContent = selected.name;
     couponType.textContent = t(isCosmic ? 'passport.boardingPassTitle' : 'passport.couponTitle');
-    stamp.src = './assets/images/common/stamp-' + (isCosmic ? 'cosmic-boarding' : selected.id + '-restored') + '.svg';
+    stamp.src = getCouponStamp(selected.id);
     stamp.hidden = false;
-    code.value = 'NOVA-' + selected.date.replaceAll('-', '') + '-' + (facilityOrder.indexOf(selected.id) + 1);
-    drawBarcode(code.value);
+    code.value = getCouponCode(selected);
+    drawCouponBarcode(barcode, code.value);
     shareUrl.value = url.href;
     shareUrl.hidden = true;
+    syncShareAction();
     feedback.textContent = '';
     copyRequest++;
     dialog.showModal();
@@ -96,12 +84,28 @@ export function bindPassportCoupon(archive) {
     if (event.key === 'Escape') event.stopPropagation();
   });
   dialog.addEventListener('close', () => opener?.focus());
+  desktop.addEventListener('change', syncShareAction);
   dialog.querySelector('[data-coupon-copy]').addEventListener('click', () => copy(code, 'passport.couponCodeCopied'));
-  dialog.querySelector('[data-coupon-share]').addEventListener('click', async () => {
+  handoff.querySelector('[data-coupon-copy-link]').addEventListener('click', () => copy(shareUrl, 'passport.couponLinkCopied'));
+  share.addEventListener('click', async () => {
     copyRequest++;
     const url = new URL(shareUrl.value);
     if (url.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(url.hostname)) {
       feedback.textContent = t('passport.couponLocalLink');
+      return;
+    }
+    if (desktop.matches) {
+      if (!handoff.hidden) {
+        setHandoffOpen(false);
+        return;
+      }
+      const qr = qrcode(0, 'M');
+      qr.addData(url.href);
+      qr.make();
+      qrImage.src = qr.createDataURL(6, 24);
+      feedback.textContent = '';
+      setHandoffOpen(true);
+      handoff.scrollIntoView({ block: 'nearest' });
       return;
     }
     if (navigator.share) {

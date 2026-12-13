@@ -1827,6 +1827,29 @@
   color: #261e36;
 }
 
+.passport-coupon__handoff {
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+  width: 100%;
+  padding: .75rem;
+  border-top: 1px dashed currentColor;
+  font-size: .875rem;
+}
+
+.passport-coupon__handoff img {
+  width: min(100%, 14.5rem);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.passport-coupon__handoff .ui-button {
+  min-height: 2.75rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+}
+
 .passport-coupon__feedback {
   min-height: 1.2em;
   font-size: .75rem;

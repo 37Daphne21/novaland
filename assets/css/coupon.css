@@ -64,6 +64,54 @@
   color: #514d49;
 }
 
+.coupon-ticket__stamp {
+  display: block;
+  width: 6rem;
+  margin: .75rem auto;
+  mix-blend-mode: multiply;
+}
+
+.coupon-ticket__barcode {
+  display: block;
+  width: 100%;
+  height: 3.5rem;
+  padding: .4rem;
+  border-radius: .375rem;
+  background: #fff;
+  fill: #191629;
+}
+
+.coupon-ticket__code {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+
+.coupon-ticket__code input {
+  flex: 1 1 10rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.coupon-ticket__code button {
+  min-height: 2.75rem;
+  border: 1px solid currentColor;
+  background: #fff8e8;
+  color: #192545;
+}
+
+.coupon-ticket__feedback {
+  min-height: 1.2em;
+  margin-top: .5rem;
+  font-size: .875rem;
+}
+
 .coupon-page__handoff {
   display: grid;
   gap: .75rem;

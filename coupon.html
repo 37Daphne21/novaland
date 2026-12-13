@@ -20,6 +20,13 @@
         <p data-coupon-title></p>
         <h2 id="coupon-facility" data-coupon-facility></h2>
         <time data-coupon-date></time>
+        <img class="coupon-ticket__stamp" data-coupon-stamp alt="">
+        <svg class="coupon-ticket__barcode" data-coupon-barcode aria-hidden="true"></svg>
+        <div class="coupon-ticket__code">
+          <input type="text" data-coupon-code readonly aria-label="Coupon code">
+          <button class="ui-button" type="button" data-copy-ticket-code data-i18n="passport.copyCouponCode">코드 복사</button>
+        </div>
+        <p class="coupon-ticket__feedback" data-ticket-feedback role="status"></p>
         <p class="coupon-ticket__notice" data-i18n="passport.couponFileNote">발급 예시 · 현장 사용 불가</p>
       </article>
       <section class="coupon-page__handoff" aria-labelledby="coupon-handoff-title">
