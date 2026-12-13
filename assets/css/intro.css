@@ -1635,8 +1635,10 @@
 
 .passport-coupon {
   --coupon-ink: #473486;
+  position: fixed;
+  inset: 0;
   width: min(24.25rem, calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
+  max-height: calc(100dvh - 2rem);
   margin: auto;
   padding: .85rem;
   overflow: auto;
@@ -1649,12 +1651,6 @@
 
 .passport-coupon::backdrop {
   background: rgba(5, 12, 25, .36);
-}
-
-@media (min-width: 57rem) and (min-height: 42rem) {
-  .passport-coupon {
-    translate: 0 clamp(2rem, calc((100dvh - 33rem) / 4), 2.875rem);
-  }
 }
 
 .passport-coupon__header {
@@ -1743,90 +1739,6 @@
   mix-blend-mode: multiply;
 }
 
-.passport-coupon__barcode {
-  width: 100%;
-  height: 2.85rem;
-  padding: .38rem .6rem;
-  border-radius: .25rem;
-  background: #fff;
-  fill: #161321;
-}
-
-.passport-coupon__code {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  gap: .4rem;
-}
-
-.passport-coupon__code input {
-  width: 19ch;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #261e36;
-  font-family: var(--font-numeric);
-  font-weight: 700;
-  letter-spacing: .08em;
-}
-
-.passport-coupon__code button,
-.passport-coupon__share {
-  min-height: 2.75rem;
-  color: var(--coupon-ink);
-  font-size: .875rem;
-  font-weight: 700;
-}
-
-.passport-coupon__code button {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  gap: .3rem;
-  padding-inline: .5rem;
-}
-
-.passport-coupon__code button .ui-icon {
-  width: .95rem;
-  height: .95rem;
-}
-
-.passport-coupon__code button:hover {
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-
-.passport-coupon__share {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55rem;
-  width: min(10.75rem, 100%);
-  margin-top: .45rem;
-  padding-inline: .95rem;
-  border: 1px solid currentColor;
-  border-radius: .55rem;
-  background: #fff9ed;
-  font-size: .9375rem;
-}
-
-.passport-coupon__share .ui-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.passport-coupon__share:hover {
-  background: #fff;
-}
-
-.passport-coupon__share-url {
-  width: 100%;
-  padding: .5rem;
-  color: #261e36;
-}
-
 .passport-coupon__handoff {
   display: grid;
   justify-items: center;
@@ -1838,21 +1750,9 @@
 }
 
 .passport-coupon__handoff img {
-  width: min(100%, 14.5rem);
+  width: min(100%, clamp(8rem, calc(100dvh - 22rem), 11rem));
   height: auto;
   image-rendering: pixelated;
-}
-
-.passport-coupon__handoff .ui-button {
-  min-height: 2.75rem;
-  border: 1px solid currentColor;
-  background: transparent;
-  color: inherit;
-}
-
-.passport-coupon__feedback {
-  min-height: 1.2em;
-  font-size: .75rem;
 }
 
 .passport__facility-record dl {
